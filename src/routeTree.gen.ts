@@ -10,33 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DestinationsRouteImport } from './routes/destinations'
+import { Route as ItineraryRouteImport } from './routes/itinerary'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as SavedRouteImport } from './routes/saved'
+import { Route as BriefingIdRouteImport } from './routes/briefing.$id'
+import { Route as CityIdRouteImport } from './routes/city.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DestinationsRoute = DestinationsRouteImport.update({
+  id: '/destinations',
+  path: '/destinations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ItineraryRoute = ItineraryRouteImport.update({
+  id: '/itinerary',
+  path: '/itinerary',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SavedRoute = SavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BriefingIdRoute = BriefingIdRouteImport.update({
+  id: '/briefing/$id',
+  path: '/briefing/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CityIdRoute = CityIdRouteImport.update({
+  id: '/city/$id',
+  path: '/city/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/destinations': typeof DestinationsRoute
+  '/itinerary': typeof ItineraryRoute
+  '/profile': typeof ProfileRoute
+  '/saved': typeof SavedRoute
+  '/briefing/$id': typeof BriefingIdRoute
+  '/city/$id': typeof CityIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/destinations': typeof DestinationsRoute
+  '/itinerary': typeof ItineraryRoute
+  '/profile': typeof ProfileRoute
+  '/saved': typeof SavedRoute
+  '/briefing/$id': typeof BriefingIdRoute
+  '/city/$id': typeof CityIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/destinations': typeof DestinationsRoute
+  '/itinerary': typeof ItineraryRoute
+  '/profile': typeof ProfileRoute
+  '/saved': typeof SavedRoute
+  '/briefing/$id': typeof BriefingIdRoute
+  '/city/$id': typeof CityIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/destinations'
+    | '/itinerary'
+    | '/profile'
+    | '/saved'
+    | '/briefing/$id'
+    | '/city/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/destinations'
+    | '/itinerary'
+    | '/profile'
+    | '/saved'
+    | '/briefing/$id'
+    | '/city/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/destinations'
+    | '/itinerary'
+    | '/profile'
+    | '/saved'
+    | '/briefing/$id'
+    | '/city/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DestinationsRoute: typeof DestinationsRoute
+  ItineraryRoute: typeof ItineraryRoute
+  ProfileRoute: typeof ProfileRoute
+  SavedRoute: typeof SavedRoute
+  BriefingIdRoute: typeof BriefingIdRoute
+  CityIdRoute: typeof CityIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +130,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/destinations': {
+      id: '/destinations'
+      path: '/destinations'
+      fullPath: '/destinations'
+      preLoaderRoute: typeof DestinationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/itinerary': {
+      id: '/itinerary'
+      path: '/itinerary'
+      fullPath: '/itinerary'
+      preLoaderRoute: typeof ItineraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/saved': {
+      id: '/saved'
+      path: '/saved'
+      fullPath: '/saved'
+      preLoaderRoute: typeof SavedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/briefing/$id': {
+      id: '/briefing/$id'
+      path: '/briefing/$id'
+      fullPath: '/briefing/$id'
+      preLoaderRoute: typeof BriefingIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/city/$id': {
+      id: '/city/$id'
+      path: '/city/$id'
+      fullPath: '/city/$id'
+      preLoaderRoute: typeof CityIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DestinationsRoute: DestinationsRoute,
+  ItineraryRoute: ItineraryRoute,
+  ProfileRoute: ProfileRoute,
+  SavedRoute: SavedRoute,
+  BriefingIdRoute: BriefingIdRoute,
+  CityIdRoute: CityIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
