@@ -42,7 +42,7 @@ export function clockTime(minutes: number): string {
 }
 
 export function dayTimeline(places: Place[], start: string) {
-  const [hours, minutes] = start.split(":").map(Number);
+  const [hours = 9, minutes = 0] = start.split(":").map(Number);
   let cursor = hours * 60 + minutes;
   return places.map((place) => {
     const from = cursor;
