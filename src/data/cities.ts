@@ -131,3 +131,53 @@ export const cityList: CityListItem[] = [
 ];
 
 export const getCity = (id: string) => cities.find((c) => c.id === id);
+
+export const OSAKA_AREA_ORDER = ["우메다", "난바·도톤보리", "신세카이·텐노지", "오사카성", "유니버설시티"];
+
+export interface BriefingArea {
+  area: string;
+  character: string;
+  goodDay: string;
+  placeIds: string[];
+  position: string;
+  editorNote: string;
+}
+
+export const osakaBriefingAreas: BriefingArea[] = [
+  { area: "우메다", character: "큰 쇼핑몰과 야경이 어우러진 도심이에요.", goodDay: "쇼핑과 야경을 함께 즐기는 날", placeIds: ["os-umeda"], position: "미도스지선 우메다역", editorNote: "여기에 직접 다녀온 사람의 팁이 들어가요 (샘플)" },
+  { area: "난바·도톤보리", character: "먹거리와 네온사인이 가득한 동네예요.", goodDay: "먹고 걷고 쇼핑하는 날", placeIds: ["os-dotonbori", "os-kuromon", "os-shinsaibashi"], position: "미도스지선 난바역", editorNote: "여기에 직접 다녀온 사람의 팁이 들어가요 (샘플)" },
+  { area: "신세카이·텐노지", character: "레트로한 거리에서 로컬 분위기를 만나요.", goodDay: "옛 거리와 꼬치튀김을 즐기는 날", placeIds: ["os-tsutenkaku", "os-kushikatsu"], position: "미도스지선 텐노지역", editorNote: "여기에 직접 다녀온 사람의 팁이 들어가요 (샘플)" },
+  { area: "오사카성", character: "성 주변 공원을 여유롭게 걷는 곳이에요.", goodDay: "공원에서 산책하는 날", placeIds: ["os-castle"], position: "별도 이동", editorNote: "여기에 직접 다녀온 사람의 팁이 들어가요 (샘플)" },
+  { area: "유니버설시티", character: "테마파크에 하루를 맡기는 동네예요.", goodDay: "테마파크를 즐기는 날", placeIds: ["os-usj"], position: "별도 이동", editorNote: "여기에 직접 다녀온 사람의 팁이 들어가요 (샘플)" },
+];
+
+export const osakaBriefingSteps = ["도시 한눈에", "동네별 성격", "이동 방법", "먹기와 쇼핑", "이것만은 지켜요", "가고 싶은 곳 고르기"];
+export const briefingRemainingMinutes = (step: number) => (6 - step) * 3;
+export const osakaBriefingCore: Record<number, { title: string; points: string[]; details: string[] }> = {
+  2: {
+    title: "이동 방법",
+    points: ["1. 간사이공항에서 난바까지는 난카이 라피트가 편해요.", "2. 교통 IC카드는 도착하자마자 준비하세요.", "3. 오사카 핵심은 미도스지선 하나로 이어져요."],
+    details: ["패스는 방문할 곳과 이용할 노선을 먼저 정한 뒤 비교해 보세요. 모든 교통수단에 쓸 수 있는 것은 아니에요.", "환승할 때는 노선 이름과 진행 방향을 확인하세요. 같은 역 이름이어도 운영 회사에 따라 개찰구가 다를 수 있어요."],
+  },
+  3: {
+    title: "먹기와 쇼핑",
+    points: ["1. 오사카는 '먹다가 망한다'는 말이 있을 만큼 먹는 도시예요.", "2. 길거리 음식은 도톤보리와 구로몬시장 쪽에 몰려 있어요.", "3. 쇼핑은 난바와 우메다에 모여 있어요."],
+    details: [],
+  },
+  4: {
+    title: "이것만은 지켜요",
+    points: ["1. 길거리 흡연은 금지된 곳이 많아요. 지정 구역에서만 피우세요.", "2. 작은 가게는 현금만 받는 곳이 있어요.", "3. 에스컬레이터는 오사카에서는 보통 오른쪽에 서요."],
+    details: ["과태료는 지역(구)마다 다르고, 적발 시 현장에서 부과될 수 있어요.", "일본은 2020년부터 실내 금연이 원칙이에요. 가게 입구에 '喫煙可' 표시가 있는지 확인하세요."],
+  },
+};
+
+export const briefingTaxFree = {
+  title: "면세 (2026.11 제도 변경)",
+  body: "2026년 11월 1일부터 일본 면세는 '환급 방식'이에요. 매장에서는 세금 포함 가격으로 결제하고, 출국할 때 세관의 반출 확인을 받은 뒤 소비세 상당액을 돌려받아요. 환급 방법과 수수료, 구매 금액 조건은 매장마다 다를 수 있으니 계산대에서 꼭 확인하세요.",
+};
+
+export const sampleOsakaPlaceIds = ["os-castle", "os-dotonbori", "os-tsutenkaku", "os-usj", "os-kuromon", "os-takoyaki", "os-kushikatsu", "os-shinsaibashi"];
+
+export function areaOrder(cityId: string): string[] {
+  return cityId === "osaka" ? OSAKA_AREA_ORDER : getCity(cityId)?.areas ?? [];
+}

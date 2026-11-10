@@ -11,6 +11,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "계획 없이 떠나도, 걸음은 J처럼. 도쿄·오사카 여행을 10분 만에 준비하세요." },
       { property: "og:title", content: "제이워크 (J-Walk)" },
       { property: "og:description", content: "계획 없이 떠나도, 걸음은 J처럼." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,
@@ -36,7 +38,7 @@ function Index() {
           </h1>
           <p className="mt-2 text-sm opacity-90">계획 없이 떠나도, 걸음은 J처럼</p>
           <div className="mt-5 flex flex-col gap-2">
-            <Link to="/briefing/$id" params={{ id: "tokyo" }} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-primary font-semibold text-primary-foreground">
+            <Link to="/briefing/$id" params={{ id: "osaka" }} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-primary font-semibold text-primary-foreground">
               10분 공항 브리핑 시작하기 <ArrowRight className="h-4 w-4" />
             </Link>
             <Link to="/destinations" className="flex h-12 items-center justify-center rounded-2xl bg-background/90 font-semibold text-foreground">

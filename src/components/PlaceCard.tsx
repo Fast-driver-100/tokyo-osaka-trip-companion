@@ -1,8 +1,9 @@
 import { Heart, Landmark, UtensilsCrossed, ShoppingBag, MoonStar, Sparkles } from "lucide-react";
 import type { Category, Place } from "@/data/cities";
 import { useSaved } from "@/context/SavedContext";
+import { Button } from "@/components/ui/button";
 
-const catStyle: Record<Category, { icon: typeof Heart; cls: string }> = {
+export const catStyle: Record<Category, { icon: typeof Heart; cls: string }> = {
   sight: { icon: Landmark, cls: "bg-cat-sight" },
   food: { icon: UtensilsCrossed, cls: "bg-cat-food" },
   shop: { icon: ShoppingBag, cls: "bg-cat-shop" },
@@ -22,14 +23,14 @@ export function PlaceCard({ place }: { place: Place }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
           <h4 className="font-bold leading-tight">{place.name}</h4>
-          <button
+          <Button variant="ghost" size="icon"
             onClick={() => toggle(place.id)}
             aria-label={saved ? "저장 해제" : "저장"}
             aria-pressed={saved}
             className="-m-1 rounded-full p-1"
           >
             <Heart className={`h-5 w-5 ${saved ? "fill-primary text-primary" : "text-muted-foreground"}`} />
-          </button>
+          </Button>
         </div>
         <p className="mt-0.5 text-xs text-muted-foreground">
           {place.area} · 머무름 {place.stayMin}분

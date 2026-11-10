@@ -10,6 +10,8 @@ export const Route = createFileRoute("/destinations")({
       { name: "description", content: "제이워크에서 준비된 여행 도시를 둘러보세요." },
       { property: "og:title", content: "도시 고르기 — 제이워크" },
       { property: "og:description", content: "도쿄, 오사카 여행 준비를 시작하세요." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Destinations,
