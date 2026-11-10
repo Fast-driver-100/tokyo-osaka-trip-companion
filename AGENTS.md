@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep hardcoded briefing content and area ordering in `src/data/cities.ts`; this makes editor notes editable beside the existing city data.
+- Generate itineraries through pure browser-safe functions in `src/lib/itinerary.ts`; this keeps scheduling rules testable without services.
+- Let AppShell detect briefing routes and omit shared navigation there; the root still renders every child through Outlet and preserves SavedContext.
