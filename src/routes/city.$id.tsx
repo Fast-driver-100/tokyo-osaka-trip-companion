@@ -1,0 +1,178 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { Plane, ArrowRight, Check, X, MapPin, Info, Cigarette, TrainFront, Banknote, Store, HandHeart, Trash2, Receipt } from "lucide-react";
+import { getCity, STAY_STYLES, type Category } from "@/data/cities";
+import { CityVisual } from "@/components/CityCard";
+import { PlaceCard } from "@/components/PlaceCard";
+
+export const Route = createFileRoute("/city/$id")({
+  loader: ({ params }) => {
+    const city = getCity(params.id);
+    if (!city) throw notFound();
+    return { name: city.name, tagline: city.tagline };
+  },
+  head: ({ loaderData }) => ({
+    meta: [
+      { title: loaderData ? `${loaderData.name} 여행 준비 — 제이워크` : "도시 — 제이워크" },
+      { name: "description", content: loaderData?.tagline ?? "도시 정보" },
+      { property: "og:title", content: loaderData ? `${loaderData.name} — 제이워크` : "제이워크" },
+      { property: "og:description", content: loaderData?.tagline ?? "도시 정보" },
+    ],
+  }),
+  component: CityPage,
+});
+
+const sections = [
+  { id: "stay", label: "숙소" },
+  { id: "sight", label: "가볼 곳" },
+  { id: "food", label: "먹을 곳" },
+  { id: "shop", label: "쇼핑" },
+  { id: "know", label: "알아두기" },
+  { id: "smoke", label: "흡연" },
+];
+
+const knowIcons: Record<string, typeof Info> = { transit: TrainFront, cash: Banknote, conv: Store, manner: HandHeart, trash: Trash2, taxfree: Receipt };
+
+function CityPage() {
+  const { id } = Route.useParams();
+  const city = getCity(id)!;
+  const [styles, setStyles] = useState<string[]>([]);
+
+  const recs = useMemo(() => {
+    if (!styles.length) return [];
+    return city.stayAreas
+      .map((s) => ({ s, n: s.keywords.filter((k) => styles.includes(k)).length }))
+      .filter((x) => x.n > 0)
+      .sort((a, b) => b.n - a.n)
+      .slice(0, 2)
+      .map((x) => x.s);
+  }, [styles, city]);
+
+  const byCat = (cats: Category[]) => city.places.filter((p) => cats.includes(p.category));
+  const go = (sid: string) => document.getElementById(sid)?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  return (
+    <div>
+      <div className="relative">
+        <CityVisual id={city.id} className="h-64 w-full" />
+        <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 p-5 text-background">
+          <h1 className="text-3xl font-extrabold">{city.name}</h1>
+          <p className="mt-1 text-sm opacity-90">{city.tagline}</p>
+          <p className="mt-2 flex items-center gap-1.5 text-xs opacity-90">
+            <Plane className="h-3.5 w-3.5" /> {city.flightTime}
+          </p>
+        </div>
+      </div>
+      <div className="px-5 pt-4">
+        <Link to="/briefing/$id" params={{ id: city.id }} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-primary font-semibold text-primary-foreground shadow-soft">
+          브리핑으로 보기 <ArrowRight className="h-4 w-4" />
+        </Link>
+      </div>
+
+      <div className="sticky top-14 z-20 mt-4 border-b border-border/60 bg-background/95 backdrop-blur">
+        <div className="flex gap-2 overflow-x-auto px-5 py-3 [scrollbar-width:none]">
+          {sections.map((s) => (
+            <button key={s.id} onClick={() => go(s.id)} className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-medium">
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-12 px-5 pt-6">
+        <section id="stay" className="scroll-mt-32">
+          <h2 className="text-xl font-bold">숙소는 어디가 좋을까요?</h2>
+          <p className="mt-1 text-sm text-muted-foreground">여행 스타일을 골라보세요. 여러 개 선택할 수 있어요.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {STAY_STYLES.map((st) => {
+              const on = styles.includes(st);
+              return (
+                <button
+                  key={st}
+                  onClick={() => setStyles((p) => (on ? p.filter((x) => x !== st) : [...p, st]))}
+                  className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}
+                >
+                  {st}
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-4 space-y-3">
+            {styles.length === 0 && <p className="rounded-3xl bg-muted p-5 text-center text-sm text-muted-foreground">스타일을 고르면 맞는 동네를 추천해 드려요.</p>}
+            {styles.length > 0 && recs.length === 0 && <p className="rounded-3xl bg-muted p-5 text-center text-sm text-muted-foreground">맞는 동네가 없어요. 다른 스타일도 골라보세요.</p>}
+            {recs.map((r) => (
+              <div key={r.area} className="rounded-3xl border border-border/60 bg-card p-5 shadow-soft">
+                <p className="flex items-center gap-1.5 text-lg font-bold"><MapPin className="h-4 w-4 text-primary" />{r.area}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{r.vibe}</p>
+                <ul className="mt-3 space-y-1 text-sm">
+                  {r.pros.map((p) => <li key={p} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{p}</li>)}
+                  {r.cons.map((c) => <li key={c} className="flex gap-2 text-muted-foreground"><X className="mt-0.5 h-4 w-4 shrink-0" />{c}</li>)}
+                </ul>
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  {["아고다에서 보기", "마이리얼트립에서 보기"].map((l) => (
+                    <button key={l} type="button" className="relative flex h-11 items-center justify-center rounded-2xl border border-border bg-secondary text-xs font-semibold">
+                      {l}
+                      <span className="absolute -top-2 right-2 rounded-full bg-foreground px-1.5 text-[10px] text-background">제휴</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {([
+          ["sight", "가볼 곳", ["sight", "experience", "night"]],
+          ["food", "먹을 곳", ["food"]],
+          ["shop", "쇼핑", ["shop"]],
+        ] as const).map(([sid, title, cats]) => (
+          <section key={sid} id={sid} className="scroll-mt-32">
+            <h2 className="text-xl font-bold">{title}</h2>
+            <div className="mt-4 space-y-3">
+              {byCat([...cats]).map((p) => <PlaceCard key={p.id} place={p} />)}
+            </div>
+          </section>
+        ))}
+
+        <section id="know" className="scroll-mt-32">
+          <h2 className="text-xl font-bold">알아두기</h2>
+          <div className="mt-4 space-y-3">
+            {city.goodToKnow.map((g) => {
+              const Icon = knowIcons[g.key] ?? Info;
+              return (
+                <div key={g.key} className={`rounded-3xl border p-4 shadow-soft ${g.key === "taxfree" ? "border-primary/40 bg-primary/5" : "border-border/60 bg-card"}`}>
+                  <p className="flex items-center gap-2 font-bold"><Icon className="h-4 w-4 text-primary" />{g.title}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{g.body}</p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section id="smoke" className="scroll-mt-32">
+          <h2 className="flex items-center gap-2 text-xl font-bold"><Cigarette className="h-5 w-5" />흡연</h2>
+          <ul className="mt-4 space-y-2 rounded-3xl border border-border/60 bg-card p-5 text-sm shadow-soft">
+            {city.smokingTips.map((t) => <li key={t} className="flex gap-2"><span className="text-primary">•</span>{t}</li>)}
+            <li className="flex gap-2 text-muted-foreground"><span className="text-primary">•</span>과태료는 지역(구)마다 다르고, 적발 시 현장에서 부과될 수 있어요.</li>
+          </ul>
+          <p className="mt-3 rounded-2xl bg-muted p-4 text-sm">💡 일본은 2020년부터 실내 금연이 원칙이에요. 가게 입구에 '喫煙可' 표시가 있는지 확인하세요.</p>
+          <div className="mt-4 space-y-2">
+            {city.areas.map((a) => (
+              <a key={a} href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`喫煙所 ${a}`)}`} target="_blank" rel="noreferrer"
+                className="flex items-center justify-between rounded-2xl border border-border bg-card px-4 py-3 text-sm">
+                <span><b>{a}</b> · 구글맵에서 근처 흡연소 찾기</span>
+                <ArrowRight className="h-4 w-4 text-primary" />
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <footer className="space-y-1 border-t border-border pb-6 pt-6 text-center">
+          <p className="text-xs text-muted-foreground">정보 기준: 2026년 11월 · 현지 사정에 따라 바뀔 수 있어요</p>
+          <p className="text-[11px] text-muted-foreground/80">일부 링크는 제휴 링크이며 제이워크가 수수료를 받을 수 있어요. 가격은 달라지지 않아요.</p>
+        </footer>
+      </div>
+    </div>
+  );
+}
