@@ -125,6 +125,11 @@
 @utility bg-cat-night { background-image: var(--cat-night); }
 @utility bg-cat-exp { background-image: var(--cat-exp); }
 
+.briefing-progress { appearance: none; border: none; border-radius: 1rem; overflow: hidden; background: var(--muted); }
+.briefing-progress::-webkit-progress-bar { background: var(--muted); }
+.briefing-progress::-webkit-progress-value { background: var(--primary); }
+.briefing-progress::-moz-progress-bar { background: var(--primary); }
+
 @layer base {
   * {
     border-color: var(--color-border);

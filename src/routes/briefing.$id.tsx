@@ -1,14 +1,108 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { ComingSoon } from "@/components/AppShell";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, ChevronDown, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PlaceCard } from "@/components/PlaceCard";
+import { useSaved } from "@/context/SavedContext";
+import { briefingRemainingMinutes, briefingTaxFree, getCity, OSAKA_AREA_ORDER, osakaBriefingAreas, osakaBriefingCore, osakaBriefingSteps } from "@/data/cities";
+import { mapSearchUrl } from "@/lib/itinerary";
 
 export const Route = createFileRoute("/briefing/$id")({
-  head: () => ({
+  head: ({ params }) => ({
     meta: [
-      { title: "공항 브리핑 — 제이워크" },
-      { name: "description", content: "제이워크 공항 브리핑 화면" },
-      { property: "og:title", content: "공항 브리핑 — 제이워크" },
-      { property: "og:description", content: "제이워크 공항 브리핑 화면" },
+      { title: `${params.id === "osaka" ? "오사카" : "도쿄"} 공항 브리핑 — 제이워크` },
+      { name: "description", content: "도시 한눈에부터 가고 싶은 곳까지, 여섯 단계로 준비하는 오사카 여행." },
+      { property: "og:title", content: `${params.id === "osaka" ? "오사카" : "도쿄"} 공항 브리핑 — 제이워크` },
+      { property: "og:description", content: "공항에서 살펴보는 동네, 이동, 먹거리와 여행 일정." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: () => <ComingSoon title="공항 브리핑" />,
+  component: BriefingPage,
 });
+
+function OsakaDiagram() {
+  return <figure className="mt-5">
+    <svg viewBox="0 0 350 380" className="mx-auto w-full max-w-[350px] text-primary" role="img" aria-label="간사이공항에서 난카이 라피트로 난바에 연결돼요. 미도스지선은 우메다, 신사이바시, 난바, 텐노지 순서예요. 오사카성과 유니버설시티는 별도 이동해요.">
+      <g fill="none" stroke="currentColor" strokeWidth="4">
+        <path d="M136 100V330" />
+        <path d="M56 44V255H136" strokeWidth="2" />
+        <path d="M146 150H228M146 305H228" strokeDasharray="5 5" strokeWidth="2" />
+      </g>
+      <g className="fill-foreground" fontSize="14" fontWeight="600">
+        <text x="20" y="24">간사이공항</text>
+        <text x="20" y="67" fontSize="11" className="fill-muted-foreground">난카이 라피트</text>
+        <text x="155" y="104">우메다</text><text x="155" y="186">신사이바시</text>
+        <text x="155" y="260">난바</text><text x="155" y="334">텐노지</text>
+        <text x="202" y="260" fontSize="12" className="fill-muted-foreground">· 도톤보리</text>
+        <text x="217" y="334" fontSize="12" className="fill-muted-foreground">· 신세카이</text>
+        <text x="239" y="154">오사카성</text><text x="239" y="308" fontSize="13">유니버설시티</text>
+        <text x="170" y="139" fontSize="10" className="fill-muted-foreground">별도 이동</text>
+        <text x="170" y="293" fontSize="10" className="fill-muted-foreground">별도 이동</text>
+        <text x="151" y="62" className="fill-primary" fontSize="12">미도스지선</text>
+        <text x="87" y="371" className="fill-muted-foreground" fontSize="11">중간 역은 생략했어요</text>
+      </g>
+      {[100, 181, 255, 330].map((y) => <circle key={y} cx="136" cy={y} r="7" className="fill-background" stroke="currentColor" strokeWidth="3" />)}
+    </svg>
+    <figcaption className="mt-4 text-sm leading-relaxed">미도스지선 하나면 오사카 핵심이 다 돼요. 오사카성과 유니버설시티만 따로 계획하면 돼요.</figcaption>
+  </figure>;
+}
+
+function CoreStep({ step }: { step: number }) {
+  const [expanded, setExpanded] = useState(false);
+  const content = osakaBriefingCore[step];
+  if (!content) return null;
+  return <>
+    <h1 className="text-2xl font-bold">{content.title}</h1>
+    <ol className="mt-8 space-y-7">{content.points.map((point) => <li key={point} className="text-xl font-semibold leading-relaxed">{point}</li>)}</ol>
+    {step === 2 && <div className="mt-7 grid grid-cols-2 gap-3">{["라피트 티켓 보기", "eSIM 보기"].map((label) => <Button key={label} variant="outline" className="h-auto flex-col rounded-2xl py-3"><span className="rounded-full bg-secondary px-2 text-[10px] text-muted-foreground">제휴</span>{label}</Button>)}</div>}
+    <Button variant="ghost" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} className="mt-6 w-full border-t border-border pt-4">{expanded ? "접기" : "더 보기"}<ChevronDown className={expanded ? "rotate-180" : ""} /></Button>
+    {expanded && <div className="mt-4 space-y-4 text-sm leading-relaxed text-muted-foreground">
+      {content.details.map((detail) => <p key={detail}>{detail}</p>)}
+      {step === 3 && <section className="rounded-2xl border border-primary/40 bg-primary/5 p-4"><h2 className="font-bold text-foreground">{briefingTaxFree.title}</h2><p className="mt-2">{briefingTaxFree.body}</p></section>}
+      {step === 4 && <Button asChild variant="outline" className="h-auto w-full whitespace-normal py-3"><a href={mapSearchUrl("喫煙所 難波")} target="_blank" rel="noreferrer">구글맵에서 근처 흡연소 찾기</a></Button>}
+    </div>}
+  </>;
+}
+
+function BriefingPage() {
+  const { id } = Route.useParams();
+  const [step, setStep] = useState(0);
+  const { saved } = useSaved();
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+  const city = getCity("osaka");
+  const changeStep = (delta: number) => setStep((value) => Math.max(0, Math.min(5, value + delta)));
+  if (id !== "osaka") return <div className="px-5 pt-8"><Button asChild variant="ghost" size="icon"><Link to="/" aria-label="닫기"><X /></Link></Button><h1 className="mt-8 text-2xl font-bold">도쿄 브리핑은 준비 중이에요</h1><Button asChild className="mt-6 h-12 w-full rounded-2xl"><Link to="/city/$id" params={{ id: "tokyo" }}>도시 페이지 보기</Link></Button></div>;
+  if (!city) return null;
+  return <div className="flex h-dvh flex-col">
+    <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-4">
+      <Button asChild size="icon" variant="ghost"><Link to="/" aria-label="닫기"><X /></Link></Button>
+      <progress aria-label="브리핑 진행 상황" value={step + 1} max={6} className="briefing-progress h-1.5 min-w-0 flex-1" />
+      <span className="shrink-0 text-xs text-muted-foreground">약 {briefingRemainingMinutes(step)}분 남음</span>
+    </header>
+    <div key={step} className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-5 [touch-action:pan-y]" onPointerDown={(event) => { pointer.current = { x: event.clientX, y: event.clientY }; }} onPointerUp={(event) => {
+      const start = pointer.current;
+      pointer.current = null;
+      if (!start || (event.target instanceof Element && event.target.closest("button,a"))) return;
+      const dx = event.clientX - start.x;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(event.clientY - start.y) * 1.5) changeStep(dx < 0 ? 1 : -1);
+    }} onPointerCancel={() => { pointer.current = null; }}>
+      <p className="mb-3 text-sm font-semibold text-primary">{step + 1} / 6 · {osakaBriefingSteps[step]}</p>
+      {step === 0 && <><h1 className="text-2xl font-bold">오사카는 이렇게 생겼어요</h1><OsakaDiagram /></>}
+      {step === 1 && <><h1 className="text-2xl font-bold">동네마다 이런 곳이에요</h1><div className="mt-6 space-y-4">{osakaBriefingAreas.map((area) => <article key={area.area} className="rounded-3xl border border-border bg-card p-5 shadow-soft">
+        <h2 className="text-lg font-bold">{area.area}</h2><p className="mt-1 text-sm text-muted-foreground">{area.character}</p>
+        <p className="mt-4 text-xs font-semibold text-primary">이런 날 가면 좋아요</p><p className="mt-1 text-sm">{area.goodDay}</p>
+        <ul className="mt-3 space-y-1 text-sm">{area.placeIds.map((placeId) => { const place = city.places.find((item) => item.id === placeId); return place ? <li key={placeId}>· {place.name}</li> : null; })}</ul>
+        <p className="mt-3 text-xs text-muted-foreground">노선도 위치 · {area.position}</p>
+        <aside className="mt-4 border-l-2 border-primary bg-primary/5 p-3"><p className="text-xs font-bold text-primary">제이워크 한마디</p><p className="mt-1 text-sm">{area.editorNote}</p></aside>
+      </article>)}</div></>}
+      {step >= 2 && step <= 4 && <CoreStep key={step} step={step} />}
+      {step === 5 && <><h1 className="text-2xl font-bold leading-snug">가고 싶은 곳에 하트를 눌러보세요</h1><div className="mt-6 space-y-7">{OSAKA_AREA_ORDER.map((area) => <section key={area}><h2 className="mb-3 text-lg font-bold">{area}</h2><div className="space-y-3">{city.places.filter((place) => place.area === area).map((place) => <PlaceCard key={place.id} place={place} />)}</div></section>)}</div></>}
+    </div>
+    <footer className="shrink-0 border-t border-border bg-background px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+      {step === 5 && <p aria-live="polite" className="mb-2 text-center text-sm font-semibold">{saved.length}곳 선택됨</p>}
+      <div className="flex gap-3"><Button variant="outline" disabled={step === 0} onClick={() => changeStep(-1)} className="h-12 rounded-2xl"><ArrowLeft />이전</Button>
+      {step === 5 ? saved.length ? <Button asChild className="h-12 flex-1 rounded-2xl"><Link to="/itinerary">일정 만들기<ArrowRight /></Link></Button> : <Button disabled className="h-12 flex-1 rounded-2xl">일정 만들기<ArrowRight /></Button> : <Button onClick={() => changeStep(1)} className="h-12 flex-1 rounded-2xl">다음<ArrowRight /></Button>}</div>
+    </footer>
+  </div>;
+}

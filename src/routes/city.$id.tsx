@@ -4,6 +4,7 @@ import { Plane, ArrowRight, Check, X, MapPin, Info, Cigarette, TrainFront, Bankn
 import { getCity, STAY_STYLES, type Category } from "@/data/cities";
 import { CityVisual } from "@/components/CityCard";
 import { PlaceCard } from "@/components/PlaceCard";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/city/$id")({
   loader: ({ params }) => {
@@ -17,6 +18,8 @@ export const Route = createFileRoute("/city/$id")({
       { name: "description", content: loaderData?.tagline ?? "도시 정보" },
       { property: "og:title", content: loaderData ? `${loaderData.name} — 제이워크` : "제이워크" },
       { property: "og:description", content: loaderData?.tagline ?? "도시 정보" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: CityPage,
@@ -35,11 +38,11 @@ const knowIcons: Record<string, typeof Info> = { transit: TrainFront, cash: Bank
 
 function CityPage() {
   const { id } = Route.useParams();
-  const city = getCity(id)!;
+  const city = getCity(id);
   const [styles, setStyles] = useState<string[]>([]);
 
   const recs = useMemo(() => {
-    if (!styles.length) return [];
+    if (!city || !styles.length) return [];
     return city.stayAreas
       .map((s) => ({ s, n: s.keywords.filter((k) => styles.includes(k)).length }))
       .filter((x) => x.n > 0)
@@ -47,6 +50,8 @@ function CityPage() {
       .slice(0, 2)
       .map((x) => x.s);
   }, [styles, city]);
+
+  if (!city) return null;
 
   const byCat = (cats: Category[]) => city.places.filter((p) => cats.includes(p.category));
   const go = (sid: string) => document.getElementById(sid)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -65,9 +70,11 @@ function CityPage() {
         </div>
       </div>
       <div className="px-5 pt-4">
-        <Link to="/briefing/$id" params={{ id: city.id }} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-primary font-semibold text-primary-foreground shadow-soft">
+        {city.id === "osaka" ? <Button asChild className="h-12 w-full rounded-2xl">
+        <Link to="/briefing/$id" params={{ id: city.id }}>
           브리핑으로 보기 <ArrowRight className="h-4 w-4" />
         </Link>
+        </Button> : <Button disabled className="h-12 w-full rounded-2xl">브리핑 준비 중</Button>}
       </div>
 
       <div className="sticky top-14 z-20 mt-4 border-b border-border/60 bg-background/95 backdrop-blur">
