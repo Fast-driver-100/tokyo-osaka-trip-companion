@@ -1,8 +1,8 @@
 # Phase 3
-- [ ] Storage-safe saved places, itinerary settings and edits
-- [ ] Empty editor notes and configurable external links
-- [ ] Itinerary editing, regeneration notice and copying
-- [ ] Browser event tracking and optional GA
-- [ ] Home-screen manifest, hint and page metadata
-- [ ] Briefing resume, date footer, keyboard navigation and Korean 404
-- [ ] Rule tests and mobile/desktop end-to-end verification
+- [x] Storage-safe saved places, itinerary settings and edits
+- [x] Empty editor notes and configurable external links
+- [x] Itinerary editing, regeneration notice and copying
+- [x] Browser event tracking and optional GA
+- [x] Home-screen manifest, hint and page metadata
+- [x] Briefing resume, date footer, keyboard navigation and Korean 404
+- [x] Rule tests and mobile/desktop end-to-end verification

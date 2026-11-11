@@ -12,7 +12,7 @@ export const catStyle: Record<Category, { icon: typeof Heart; cls: string }> = {
 };
 
 export function PlaceCard({ place }: { place: Place }) {
-  const { isSaved, toggle } = useSaved();
+  const { isSaved, toggle, ready } = useSaved();
   const saved = isSaved(place.id);
   const { icon: Icon, cls } = catStyle[place.category];
   return (
@@ -24,6 +24,7 @@ export function PlaceCard({ place }: { place: Place }) {
         <div className="flex items-start justify-between gap-2">
           <h4 className="font-bold leading-tight">{place.name}</h4>
           <Button variant="ghost" size="icon"
+            disabled={!ready}
             onClick={() => toggle(place.id)}
             aria-label={saved ? "저장 해제" : "저장"}
             aria-pressed={saved}
