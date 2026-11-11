@@ -87,7 +87,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "계획 없이 떠나도, 걸음은 J처럼" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#24a45c" },
+      { name: "theme-color", content: "#03a14a" },
     ],
     links: [
       {
