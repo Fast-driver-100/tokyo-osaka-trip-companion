@@ -1,6 +1,8 @@
-# Phase 2
-- [x] Osaka six-step briefing and Tokyo preparation screen
-- [x] Home and city briefing links, briefing-only shell
-- [x] Saved places grouped by city and area
-- [x] Rule-based itinerary and working map links
-- [x] Tests and mobile/desktop flow verification
+# Phase 3
+- [x] Storage-safe saved places, itinerary settings and edits
+- [x] Empty editor notes and configurable external links
+- [x] Itinerary editing, regeneration notice and copying
+- [x] Browser event tracking and optional GA
+- [x] Home-screen manifest, hint and page metadata
+- [x] Briefing resume, date footer, keyboard navigation and Korean 404
+- [x] Rule tests and mobile/desktop end-to-end verification

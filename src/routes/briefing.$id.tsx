@@ -1,11 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ChevronDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PlaceCard } from "@/components/PlaceCard";
 import { useSaved } from "@/context/SavedContext";
 import { briefingRemainingMinutes, briefingTaxFree, getCity, OSAKA_AREA_ORDER, osakaBriefingAreas, osakaBriefingCore, osakaBriefingSteps } from "@/data/cities";
 import { mapSearchUrl } from "@/lib/itinerary";
+import { readStorage, writeStorage } from "@/lib/storage";
+import { trackEvent } from "@/lib/track";
+import { ConfiguredLink } from "@/components/ConfiguredLink";
 
 export const Route = createFileRoute("/briefing/$id")({
   head: ({ params }) => ({
@@ -55,12 +58,12 @@ function CoreStep({ step }: { step: number }) {
   return <>
     <h1 className="text-2xl font-bold">{content.title}</h1>
     <ol className="mt-8 space-y-7">{content.points.map((point) => <li key={point} className="text-xl font-semibold leading-relaxed">{point}</li>)}</ol>
-    {step === 2 && <div className="mt-7 grid grid-cols-2 gap-3">{["라피트 티켓 보기", "eSIM 보기"].map((label) => <Button key={label} variant="outline" className="h-auto flex-col rounded-2xl py-3"><span className="rounded-full bg-secondary px-2 text-[10px] text-muted-foreground">제휴</span>{label}</Button>)}</div>}
+    {step === 2 && <div className="mt-7 grid grid-cols-2 gap-3"><ConfiguredLink name="rapit" label="라피트 티켓 보기" affiliate className="h-auto flex-col rounded-2xl py-3" /><ConfiguredLink name="esim" label="eSIM 보기" affiliate className="h-auto flex-col rounded-2xl py-3" /></div>}
     <Button variant="ghost" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} className="mt-6 w-full border-t border-border pt-4">{expanded ? "접기" : "더 보기"}<ChevronDown className={expanded ? "rotate-180" : ""} /></Button>
     {expanded && <div className="mt-4 space-y-4 text-sm leading-relaxed text-muted-foreground">
       {content.details.map((detail) => <p key={detail}>{detail}</p>)}
       {step === 3 && <section className="rounded-2xl border border-primary/40 bg-primary/5 p-4"><h2 className="font-bold text-foreground">{briefingTaxFree.title}</h2><p className="mt-2">{briefingTaxFree.body}</p></section>}
-      {step === 4 && <Button asChild variant="outline" className="h-auto w-full whitespace-normal py-3"><a href={mapSearchUrl("喫煙所 難波")} target="_blank" rel="noreferrer">구글맵에서 근처 흡연소 찾기</a></Button>}
+      {step === 4 && <Button asChild variant="outline" className="h-auto w-full whitespace-normal py-3"><a href={mapSearchUrl("喫煙所 難波")} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("map_open", { area: "난바" })}>구글맵에서 근처 흡연소 찾기</a></Button>}
     </div>}
   </>;
 }
@@ -68,10 +71,34 @@ function CoreStep({ step }: { step: number }) {
 function BriefingPage() {
   const { id } = Route.useParams();
   const [step, setStep] = useState(0);
+  const [resume, setResume] = useState<number | null>(null);
+  const [initialized, setInitialized] = useState(false);
   const { saved } = useSaved();
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const city = getCity("osaka");
   const changeStep = (delta: number) => setStep((value) => Math.max(0, Math.min(5, value + delta)));
+  useEffect(() => {
+    if (id !== "osaka") return;
+    const last = readStorage("briefing-step", 0, (value): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 5);
+    if (last > 0 && last < 5) setResume(last);
+    setInitialized(true);
+    trackEvent("briefing_start");
+  }, [id]);
+  useEffect(() => {
+    if (id !== "osaka" || !initialized || resume !== null) return;
+    writeStorage("briefing-step", step);
+    trackEvent("briefing_step", { step: step + 1 });
+  }, [id, initialized, resume, step]);
+  useEffect(() => {
+    if (id !== "osaka") return;
+    const onKey = (event: KeyboardEvent) => {
+      if (resume !== null || event.altKey || event.ctrlKey || event.metaKey || !window.matchMedia("(min-width: 768px)").matches) return;
+      if (event.target instanceof Element && event.target.closest("input,select,textarea,button,a,[contenteditable]")) return;
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); changeStep(event.key === "ArrowLeft" ? -1 : 1); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [id, resume]);
   if (id !== "osaka") return <div className="px-5 pt-8"><Button asChild variant="ghost" size="icon"><Link to="/" aria-label="닫기"><X /></Link></Button><h1 className="mt-8 text-2xl font-bold">도쿄 브리핑은 준비 중이에요</h1><Button asChild className="mt-6 h-12 w-full rounded-2xl"><Link to="/city/$id" params={{ id: "tokyo" }}>도시 페이지 보기</Link></Button></div>;
   if (!city) return null;
   return <div className="flex h-dvh flex-col">
@@ -88,18 +115,20 @@ function BriefingPage() {
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(event.clientY - start.y) * 1.5) changeStep(dx < 0 ? 1 : -1);
     }} onPointerCancel={() => { pointer.current = null; }}>
       <p className="mb-3 text-sm font-semibold text-primary">{step + 1} / 6 · {osakaBriefingSteps[step]}</p>
+      {resume !== null && <aside className="mb-5 border-y border-border py-4"><p className="text-sm font-semibold">이어서 볼까요? ({resume + 1}/6단계)</p><div className="mt-3 flex gap-2"><Button onClick={() => { setStep(resume); setResume(null); }}>이어보기</Button><Button variant="outline" onClick={() => { setStep(0); setResume(null); }}>처음부터</Button></div></aside>}
       {step === 0 && <><h1 className="text-2xl font-bold">오사카는 이렇게 생겼어요</h1><OsakaDiagram /></>}
       {step === 1 && <><h1 className="text-2xl font-bold">동네마다 이런 곳이에요</h1><div className="mt-6 space-y-4">{osakaBriefingAreas.map((area) => <article key={area.area} className="rounded-3xl border border-border bg-card p-5 shadow-soft">
         <h2 className="text-lg font-bold">{area.area}</h2><p className="mt-1 text-sm text-muted-foreground">{area.character}</p>
         <p className="mt-4 text-xs font-semibold text-primary">이런 날 가면 좋아요</p><p className="mt-1 text-sm">{area.goodDay}</p>
         <ul className="mt-3 space-y-1 text-sm">{area.placeIds.map((placeId) => { const place = city.places.find((item) => item.id === placeId); return place ? <li key={placeId}>· {place.name}</li> : null; })}</ul>
         <p className="mt-3 text-xs text-muted-foreground">노선도 위치 · {area.position}</p>
-        <aside className="mt-4 border-l-2 border-primary bg-primary/5 p-3"><p className="text-xs font-bold text-primary">제이워크 한마디</p><p className="mt-1 text-sm">{area.editorNote}</p></aside>
+        {area.editorNote.trim() && <aside className="mt-4 border-l-2 border-primary bg-primary/5 p-3"><p className="text-xs font-bold text-primary">제이워크 한마디</p><p className="mt-1 text-sm">{area.editorNote}</p></aside>}
       </article>)}</div></>}
       {step >= 2 && step <= 4 && <CoreStep key={step} step={step} />}
       {step === 5 && <><h1 className="text-2xl font-bold leading-snug">가고 싶은 곳에 하트를 눌러보세요</h1><div className="mt-6 space-y-7">{OSAKA_AREA_ORDER.map((area) => <section key={area}><h2 className="mb-3 text-lg font-bold">{area}</h2><div className="space-y-3">{city.places.filter((place) => place.area === area).map((place) => <PlaceCard key={place.id} place={place} />)}</div></section>)}</div></>}
     </div>
     <footer className="shrink-0 border-t border-border bg-background px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+      <p className="mb-2 text-center text-[10px] text-muted-foreground">정보 기준: 2026년 11월 · 현지 사정에 따라 바뀔 수 있어요</p>
       {step === 5 && <p aria-live="polite" className="mb-2 text-center text-sm font-semibold">{saved.length}곳 선택됨</p>}
       <div className="flex gap-3"><Button variant="outline" disabled={step === 0} onClick={() => changeStep(-1)} className="h-12 rounded-2xl"><ArrowLeft />이전</Button>
       {step === 5 ? saved.length ? <Button asChild className="h-12 flex-1 rounded-2xl"><Link to="/itinerary">일정 만들기<ArrowRight /></Link></Button> : <Button disabled className="h-12 flex-1 rounded-2xl">일정 만들기<ArrowRight /></Button> : <Button onClick={() => changeStep(1)} className="h-12 flex-1 rounded-2xl">다음<ArrowRight /></Button>}</div>

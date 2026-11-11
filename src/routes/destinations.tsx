@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Bell } from "lucide-react";
+import { ConfiguredLink } from "@/components/ConfiguredLink";
 import { cityList } from "@/data/cities";
 import { CityCard } from "@/components/CityCard";
 
@@ -27,9 +27,7 @@ function Destinations() {
           <div key={c.id}>
             <CityCard city={c} wide />
             {!c.ready && (
-              <button disabled className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-2xl border border-border bg-muted text-sm font-medium text-muted-foreground">
-                <Bell className="h-4 w-4" /> 오픈 알림 받기
-              </button>
+              <ConfiguredLink name="waitlistForm" label="오픈 알림 받기" className="mt-2 h-11 w-full rounded-2xl" />
             )}
           </div>
         ))}

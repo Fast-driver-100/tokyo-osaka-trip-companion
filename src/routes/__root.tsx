@@ -14,23 +14,21 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SavedProvider } from "../context/SavedContext";
 import { AppShell } from "../components/AppShell";
+import { Button } from "@/components/ui/button";
+import { Toaster } from "@/components/ui/sonner";
+import { initializeAnalytics } from "@/lib/track";
+import { usePageTitle } from "@/hooks/use-page-title";
 
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">페이지를 찾을 수 없어요</h2>
+        <h1 className="text-2xl font-bold text-foreground">길을 잃었어요</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           찾으시는 페이지가 없거나 다른 곳으로 옮겨졌어요.
         </p>
         <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            홈으로 가기
-          </Link>
+          <Button asChild><Link to="/">홈으로</Link></Button>
         </div>
       </div>
     </div>
@@ -89,6 +87,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "계획 없이 떠나도, 걸음은 J처럼" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "theme-color", content: "#03a14a" },
     ],
     links: [
       {
@@ -96,6 +95,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/icon-192.png" },
       { rel: "stylesheet", href: "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" },
     ],
   }),
@@ -121,6 +122,8 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  usePageTitle();
+  useEffect(() => { initializeAnalytics(); }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -130,6 +133,7 @@ function RootComponent() {
           <Outlet />
         </AppShell>
       </SavedProvider>
+      <Toaster position="top-center" />
     </QueryClientProvider>
   );
 }

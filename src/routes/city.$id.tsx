@@ -5,6 +5,8 @@ import { getCity, STAY_STYLES, type Category } from "@/data/cities";
 import { CityVisual } from "@/components/CityCard";
 import { PlaceCard } from "@/components/PlaceCard";
 import { Button } from "@/components/ui/button";
+import { ConfiguredLink } from "@/components/ConfiguredLink";
+import { trackEvent } from "@/lib/track";
 
 export const Route = createFileRoute("/city/$id")({
   loader: ({ params }) => {
@@ -117,12 +119,8 @@ function CityPage() {
                   {r.cons.map((c) => <li key={c} className="flex gap-2 text-muted-foreground"><X className="mt-0.5 h-4 w-4 shrink-0" />{c}</li>)}
                 </ul>
                 <div className="mt-4 grid grid-cols-2 gap-2">
-                  {["아고다에서 보기", "마이리얼트립에서 보기"].map((l) => (
-                    <button key={l} type="button" className="relative flex h-11 items-center justify-center rounded-2xl border border-border bg-secondary text-xs font-semibold">
-                      {l}
-                      <span className="absolute -top-2 right-2 rounded-full bg-foreground px-1.5 text-[10px] text-background">제휴</span>
-                    </button>
-                  ))}
+                  <ConfiguredLink name="agoda" label="아고다에서 보기" affiliate className="h-auto flex-col rounded-2xl py-2 text-xs" />
+                  <ConfiguredLink name="myrealtrip" label="마이리얼트립에서 보기" affiliate className="h-auto flex-col rounded-2xl py-2 text-xs" />
                 </div>
               </div>
             ))}
@@ -166,7 +164,7 @@ function CityPage() {
           <p className="mt-3 rounded-2xl bg-muted p-4 text-sm">💡 일본은 2020년부터 실내 금연이 원칙이에요. 가게 입구에 '喫煙可' 표시가 있는지 확인하세요.</p>
           <div className="mt-4 space-y-2">
             {city.areas.map((a) => (
-              <a key={a} href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`喫煙所 ${a}`)}`} target="_blank" rel="noreferrer"
+              <a key={a} href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`喫煙所 ${a}`)}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("map_open", { area: a })}
                 className="flex items-center justify-between rounded-2xl border border-border bg-card px-4 py-3 text-sm">
                 <span><b>{a}</b> · 구글맵에서 근처 흡연소 찾기</span>
                 <ArrowRight className="h-4 w-4 text-primary" />

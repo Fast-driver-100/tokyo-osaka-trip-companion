@@ -143,12 +143,13 @@ export interface BriefingArea {
   editorNote: string;
 }
 
+// Fill editorNote with a verified first-hand tip; leave it empty to hide the highlighted box.
 export const osakaBriefingAreas: BriefingArea[] = [
-  { area: "우메다", character: "큰 쇼핑몰과 야경이 어우러진 도심이에요.", goodDay: "쇼핑과 야경을 함께 즐기는 날", placeIds: ["os-umeda"], position: "미도스지선 우메다역", editorNote: "여기에 직접 다녀온 사람의 팁이 들어가요 (샘플)" },
-  { area: "난바·도톤보리", character: "먹거리와 네온사인이 가득한 동네예요.", goodDay: "먹고 걷고 쇼핑하는 날", placeIds: ["os-dotonbori", "os-kuromon", "os-shinsaibashi"], position: "미도스지선 난바역", editorNote: "여기에 직접 다녀온 사람의 팁이 들어가요 (샘플)" },
-  { area: "신세카이·텐노지", character: "레트로한 거리에서 로컬 분위기를 만나요.", goodDay: "옛 거리와 꼬치튀김을 즐기는 날", placeIds: ["os-tsutenkaku", "os-kushikatsu"], position: "미도스지선 텐노지역", editorNote: "여기에 직접 다녀온 사람의 팁이 들어가요 (샘플)" },
-  { area: "오사카성", character: "성 주변 공원을 여유롭게 걷는 곳이에요.", goodDay: "공원에서 산책하는 날", placeIds: ["os-castle"], position: "별도 이동", editorNote: "여기에 직접 다녀온 사람의 팁이 들어가요 (샘플)" },
-  { area: "유니버설시티", character: "테마파크에 하루를 맡기는 동네예요.", goodDay: "테마파크를 즐기는 날", placeIds: ["os-usj"], position: "별도 이동", editorNote: "여기에 직접 다녀온 사람의 팁이 들어가요 (샘플)" },
+  { area: "우메다", character: "큰 쇼핑몰과 야경이 어우러진 도심이에요.", goodDay: "쇼핑과 야경을 함께 즐기는 날", placeIds: ["os-umeda"], position: "미도스지선 우메다역", editorNote: "" },
+  { area: "난바·도톤보리", character: "먹거리와 네온사인이 가득한 동네예요.", goodDay: "먹고 걷고 쇼핑하는 날", placeIds: ["os-dotonbori", "os-kuromon", "os-shinsaibashi"], position: "미도스지선 난바역", editorNote: "" },
+  { area: "신세카이·텐노지", character: "레트로한 거리에서 로컬 분위기를 만나요.", goodDay: "옛 거리와 꼬치튀김을 즐기는 날", placeIds: ["os-tsutenkaku", "os-kushikatsu"], position: "미도스지선 텐노지역", editorNote: "" },
+  { area: "오사카성", character: "성 주변 공원을 여유롭게 걷는 곳이에요.", goodDay: "공원에서 산책하는 날", placeIds: ["os-castle"], position: "별도 이동", editorNote: "" },
+  { area: "유니버설시티", character: "테마파크에 하루를 맡기는 동네예요.", goodDay: "테마파크를 즐기는 날", placeIds: ["os-usj"], position: "별도 이동", editorNote: "" },
 ];
 
 export const osakaBriefingSteps = ["도시 한눈에", "동네별 성격", "이동 방법", "먹기와 쇼핑", "이것만은 지켜요", "가고 싶은 곳 고르기"];

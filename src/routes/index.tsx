@@ -3,14 +3,15 @@ import { Compass, Heart, CalendarCheck, ArrowRight } from "lucide-react";
 import hero from "@/assets/hero_tokyo_street.jpg";
 import { cityList } from "@/data/cities";
 import { CityCard } from "@/components/CityCard";
+import { HomeScreenHint } from "@/components/HomeScreenHint";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "제이워크 (J-Walk) — 공항에서 10분, 여행 준비 끝" },
-      { name: "description", content: "계획 없이 떠나도, 걸음은 J처럼. 도쿄·오사카 여행을 10분 만에 준비하세요." },
-      { property: "og:title", content: "제이워크 (J-Walk)" },
-      { property: "og:description", content: "계획 없이 떠나도, 걸음은 J처럼." },
+      { title: "제이워크 — 공항에서 10분, 오사카 여행 준비" },
+      { name: "description", content: "공항에서 10분만 읽으면 오사카의 큰 틀이 잡혀요." },
+      { property: "og:title", content: "제이워크 — 공항에서 10분, 오사카 여행 준비" },
+      { property: "og:description", content: "공항에서 10분만 읽으면 오사카의 큰 틀이 잡혀요." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -48,6 +49,7 @@ function Index() {
         </div>
       </section>
 
+      <HomeScreenHint />
       <section className="px-5 pt-10">
         <h2 className="text-xl font-bold">여행 준비, 세 단계</h2>
         <ol className="mt-4 space-y-3">
@@ -57,7 +59,7 @@ function Index() {
                 <Icon className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-primary">STEP {i + 1}</p>
+                <p className="text-xs font-semibold text-primary">{i + 1}단계</p>
                 <p className="font-bold">{title}</p>
                 <p className="text-sm text-muted-foreground">{desc}</p>
               </div>

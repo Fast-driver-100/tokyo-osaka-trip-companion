@@ -70,3 +70,30 @@ export function dayRouteUrl(places: Place[]): string {
   if (waypoints.length) params.set("waypoints", waypoints.join("|"));
   return `https://www.google.com/maps/dir/?${params}`;
 }
+
+export function editItinerary(days: ItineraryDay[], dayIndex: number, placeIndex: number, action: "up" | "down" | "delete" | number): ItineraryDay[] {
+  const source = days[dayIndex];
+  const place = source?.places[placeIndex];
+  if (!source || !place) return days;
+  const next = days.map((day) => ({ ...day, places: [...day.places] }));
+  const from = next[dayIndex];
+  if (!from) return days;
+  if (typeof action === "number") {
+    const target = next[action];
+    if (!target || action === dayIndex) return days;
+    from.places.splice(placeIndex, 1);
+    target.places.push(place);
+  } else if (action === "delete") from.places.splice(placeIndex, 1);
+  else {
+    const targetIndex = placeIndex + (action === "up" ? -1 : 1);
+    const other = from.places[targetIndex];
+    if (!other) return days;
+    from.places[placeIndex] = other;
+    from.places[targetIndex] = place;
+  }
+  return next;
+}
+
+export function itineraryText(days: ItineraryDay[], style: "timed" | "loose", start: string): string {
+  return ["[제이워크 오사카 일정]", ...days.map((day, index) => [`${index + 1}일차`, ...dayTimeline(day.places, start).map(({ place, from }) => style === "timed" ? `${from} ${place.name}` : `${looseBlock(place)}: ${place.name}`), ""].join("\n")), "제이워크에서 만들었어요"].join("\n");
+}
