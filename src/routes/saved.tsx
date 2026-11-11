@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Heart, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { catStyle } from "@/components/PlaceCard";
+import { PlaceBadges } from "@/components/PlaceBadges";
 import { useSaved } from "@/context/SavedContext";
 import { areaOrder, cities } from "@/data/cities";
 
@@ -31,7 +32,7 @@ function SavedPage() {
           const areaPlaces = places.filter((place) => place.area === area);
           return areaPlaces.length ? <section key={area}><h3 className="mb-2 text-sm font-semibold text-muted-foreground">{area}</h3><ul className="space-y-2">{areaPlaces.map((place) => {
             const { icon: Icon, cls } = catStyle[place.category];
-            return <li key={place.id} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3"><span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${cls}`}><Icon className="h-5 w-5" /></span><div className="min-w-0 flex-1"><p className="font-semibold">{place.name}</p><p className="mt-1 text-xs text-muted-foreground">머무름 {place.stayMin}분</p></div><Button variant="ghost" size="icon" onClick={() => toggle(place.id)} aria-label={`${place.name} 삭제`} title="삭제"><Trash2 /></Button></li>;
+            return <li key={place.id} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3"><span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${cls}`}><Icon className="h-5 w-5" /></span><div className="min-w-0 flex-1"><p className="font-semibold">{place.name}</p><p className="mt-1 text-xs text-muted-foreground">머무름 {place.stayMin}분</p><PlaceBadges place={place} tags /></div><Button variant="ghost" size="icon" onClick={() => toggle(place.id)} aria-label={`${place.name} 삭제`} title="삭제"><Trash2 /></Button></li>;
           })}</ul></section> : null;
         })}</div></section>;
       })}</div>

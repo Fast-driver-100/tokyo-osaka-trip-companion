@@ -87,7 +87,7 @@ const OSAKA_SMOKING_SPOTS: SmokingSpot[] = [
 ];
 
 type F = [string, string, string, string, number, TimeSlot, string | undefined, string[], string];
-const food = (rows: F[]): Place[] => rows.map(([id, area, name, mapQuery, stayMin, timeSlot, closedDay, tags, note]) => ({ id, city: "osaka", area, name, category: "food", mapQuery, stayMin, timeSlot, tags, note, ...(closedDay ? { closedDay } : {}) }));
+const food = (rows: F[]): Place[] => rows.map(([id, area, name, mapQuery, stayMin, timeSlot, closedDay, tags, note]): Place => ({ id, city: "osaka", area, name, category: "food", mapQuery, stayMin, timeSlot, tags, note, ...(closedDay ? { closedDay } : {}) }));
 const OSAKA_FOOD = food([
   ["umeda-hanadako", "우메다", "하나다코", "はなだこ 新梅田食道街 Hanadako Umeda", 20, "any", undefined, [], "파가 듬뿍 올라간 네기마요 타코야키로 유명해요. 줄이 길어도 회전이 빠른 편이에요."],
   ["umeda-ikayaki", "우메다", "한신 이카야키", "阪神名物 いか焼き 阪神百貨店梅田本店 スナックパーク", 20, "any", undefined, [], "오징어가 들어간 쫀득한 오사카식 간식이에요. 앉아서 먹으려면 한신백화점 지하 1층 스낵파크 점포로 가세요."],
@@ -119,7 +119,7 @@ const OSAKA_SHOPS: Place[] = ([
   ["horie-kindal-horie", HORIE, "킨달 호리에점", "resale", "kindal 堀江店 南堀江1-24-10", 60, "오렌지 스트리트 안에 있는 중고 편집숍이에요. 의류, 신발, 가방을 다뤄요."],
   ["amemura-kindal", HORIE, "킨달 아메리카무라점", "resale", "kindal アメリカ村店 西心斎橋2-18-7", 60, "아메리카무라에 있는 대형 중고 매장이에요. 2~4층으로 나뉘어 있어요."],
   ["horie-rinkan", HORIE, "린칸 미나미호리에점", "resale", "RINKAN 南堀江店 南堀江1-9-1", 40, "명품과 스트릿 브랜드의 중고·리셀 매장이에요."],
-] as S[]).map(([id, area, name, storeType, mapQuery, stayMin, note]) => ({ id, city: "osaka", area, name, category: "shop", storeType, mapQuery, stayMin, timeSlot: "afternoon", tags: [], note }));
+] as S[]).map(([id, area, name, storeType, mapQuery, stayMin, note]): Place => ({ id, city: "osaka", area, name, category: "shop", storeType, mapQuery, stayMin, timeSlot: "afternoon", tags: [], note }));
 
 export const foodNote = "정기휴무와 영업시간은 바뀔 수 있어요. 방문 전 구글맵에서 확인하세요.";
 export const streetShoppingTips = {

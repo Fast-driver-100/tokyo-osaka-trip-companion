@@ -4,6 +4,8 @@ import hero from "@/assets/hero_tokyo_street.jpg";
 import { cityList } from "@/data/cities";
 import { CityCard } from "@/components/CityCard";
 import { HomeScreenHint } from "@/components/HomeScreenHint";
+import { CourseRow } from "@/components/CourseRow";
+import { Phrasebook } from "@/components/Phrasebook";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -68,6 +70,8 @@ function Index() {
         </ol>
       </section>
 
+      <CourseRow className="pt-10" />
+
       <section className="pt-10">
         <h2 className="px-5 text-xl font-bold">어디로 떠나요?</h2>
         <div className="mt-4 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
@@ -78,6 +82,7 @@ function Index() {
           ))}
         </div>
       </section>
+      <Phrasebook />
     </div>
   );
 }
