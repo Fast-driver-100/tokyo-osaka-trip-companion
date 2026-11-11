@@ -9,6 +9,7 @@ interface SavedCtx {
   clear: () => void;
   isSaved: (id: string) => boolean;
   toggle: (id: string) => void;
+  addMany: (ids: string[]) => string[];
 }
 
 const Ctx = createContext<SavedCtx | null>(null);
@@ -31,7 +32,13 @@ export function SavedProvider({ children }: { children: ReactNode }) {
     },
     [saved],
   );
-  return <Ctx.Provider value={{ saved, ready, clear: () => { writeStorage("saved", []); setSaved([]); }, isSaved: (id) => saved.includes(id), toggle }}>{children}</Ctx.Provider>;
+  const addMany = (ids: string[]) => {
+    const next = [...saved, ...ids.filter((id, i) => !saved.includes(id) && ids.indexOf(id) === i)];
+    writeStorage("saved", next);
+    setSaved(next);
+    return next;
+  };
+  return <Ctx.Provider value={{ saved, ready, addMany, clear: () => { writeStorage("saved", []); setSaved([]); }, isSaved: (id) => saved.includes(id), toggle }}>{children}</Ctx.Provider>;
 }
 
 export function useSaved() {

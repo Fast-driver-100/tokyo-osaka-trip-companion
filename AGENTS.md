@@ -35,3 +35,4 @@ use the editor.
 - Read browser persistence after hydration through guarded storage helpers; never overwrite stored state before restoration completes.
 - Persist itinerary place IDs and a saved-list snapshot independently of SavedContext; explicit regeneration preserves user edits when hearts change.
 - Centralize outbound URLs and optional analytics configuration; initialize browser tracking only after mount and use TanStack head metadata instead of an unused index.html.
+- Keep recommended courses in `src/data/courses.ts` as references to existing places; unmatched name refs are skipped, never invented.

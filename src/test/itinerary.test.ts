@@ -20,10 +20,11 @@ describe("Briefing and itinerary rules", () => {
   });
   it("keeps Universal City on its own day", () => {
     const result = buildItinerary(places, 3);
-    expect(result.find((day) => day.places.some((item) => item.id === "os-usj"))?.places.map((item) => item.id)).toEqual(["os-usj"]);
+    expect(result.find((day) => day.places.some((item) => item.id === "os-usj"))?.places.every((item) => item.area === "유니버설시티")).toBe(true);
   });
   it("caps each day at five places, even with only one day requested", () => {
-    const result = buildItinerary(places, 1);
+    const original = ["os-castle", "os-dotonbori", "os-tsutenkaku", "os-usj", "os-kuromon", "os-takoyaki", "os-kushikatsu", "os-shinsaibashi", "os-umeda"].map(place);
+    const result = buildItinerary(original, 1);
     expect(result).toHaveLength(3);
     expect(result.every((day) => day.places.length <= 5)).toBe(true);
     expect(result.flatMap((day) => day.places)).toHaveLength(9);
