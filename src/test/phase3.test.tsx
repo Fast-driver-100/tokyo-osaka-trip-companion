@@ -33,29 +33,31 @@ describe("Phase 3 persistence and editing", () => {
   });
   it("rejects malformed settings and restores edited itinerary and all settings", () => {
     const state = makeItineraryState(["os-castle", "os-dotonbori"], 4, "loose", "11:30");
-    state.itinerary[0].placeIds = [];
+    const firstDay = state.itinerary[0];
+    if (!firstDay) throw new Error("Missing itinerary day");
+    firstDay.placeIds = [];
     writeStorage("itinerary", state);
     const restored = readStorage("itinerary", makeItineraryState([]), validItineraryState);
     expect(restored).toEqual(state);
-    expect(hydrateDays(restored)[0].places).toEqual([]);
+    expect(hydrateDays(restored)[0]?.places).toEqual([]);
     expect(validItineraryState({ ...state, start: "25:00" })).toBe(false);
     expect(validItineraryState({ ...state, days: 6 })).toBe(false);
   });
   it("moves up and down without mutating original days", () => {
     const down = editItinerary(day, 0, 0, "down");
-    expect(down[0].places.map((p) => p.id)).toEqual(["os-dotonbori", "os-castle", "os-tsutenkaku"]);
-    expect(editItinerary(down, 0, 1, "up")[0].places.map((p) => p.id)).toEqual(day[0].places.map((p) => p.id));
-    expect(day[0].places[0].id).toBe("os-castle");
+    expect(down[0]?.places.map((p) => p.id)).toEqual(["os-dotonbori", "os-castle", "os-tsutenkaku"]);
+    expect(editItinerary(down, 0, 1, "up")[0]?.places.map((p) => p.id)).toEqual(day[0]?.places.map((p) => p.id));
+    expect(day[0]?.places[0]?.id).toBe("os-castle");
   });
   it("moves a place to another day exactly once and supports deletion", () => {
     const moved = editItinerary(day, 0, 0, 1);
-    expect(moved[1].places.map((p) => p.id)).toEqual(["os-castle"]);
-    expect(moved[0].places.map((p) => p.id)).toEqual(["os-dotonbori", "os-tsutenkaku"]);
-    expect(editItinerary(moved, 1, 0, "delete")[1].places).toEqual([]);
+    expect(moved[1]?.places.map((p) => p.id)).toEqual(["os-castle"]);
+    expect(moved[0]?.places.map((p) => p.id)).toEqual(["os-dotonbori", "os-tsutenkaku"]);
+    expect(editItinerary(moved, 1, 0, "delete")[1]?.places).toEqual([]);
   });
   it("recalculates exact 25-minute transfers after reorder and deletion", () => {
-    expect(dayTimeline(editItinerary(day, 0, 0, "down")[0].places, "09:00").map((p) => p.from)).toEqual(["09:00", "10:25", "12:20"]);
-    expect(dayTimeline(editItinerary(day, 0, 0, "delete")[0].places, "09:00").map((p) => p.from)).toEqual(["09:00", "10:25"]);
+    expect(dayTimeline(editItinerary(day, 0, 0, "down")[0]?.places ?? [], "09:00").map((p) => p.from)).toEqual(["09:00", "10:25", "12:20"]);
+    expect(dayTimeline(editItinerary(day, 0, 0, "delete")[0]?.places ?? [], "09:00").map((p) => p.from)).toEqual(["09:00", "10:25"]);
   });
   it("detects saved changes without treating a new order as a change", () => {
     expect(savedChanged(["os-castle"], ["os-dotonbori"])).toBe(true);
