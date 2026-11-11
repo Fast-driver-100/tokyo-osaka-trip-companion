@@ -1,7 +1,9 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Plane, ArrowRight, Check, X, MapPin, Info, Cigarette, TrainFront, Banknote, Store, HandHeart, Trash2, Receipt } from "lucide-react";
-import { getCity, STAY_STYLES, type Category } from "@/data/cities";
+import { areaOrder, foodNote, getCity, STAY_STYLES, streetShoppingTips, type Category } from "@/data/cities";
+import { mapSearchUrl } from "@/lib/itinerary";
+import { useEffect } from "react";
 import { CityVisual } from "@/components/CityCard";
 import { PlaceCard } from "@/components/PlaceCard";
 import { Button } from "@/components/ui/button";
@@ -33,7 +35,7 @@ const sections = [
   { id: "food", label: "먹을 곳" },
   { id: "shop", label: "쇼핑" },
   { id: "know", label: "알아두기" },
-  { id: "smoke", label: "흡연" },
+  { id: "smoking", label: "흡연" },
 ];
 
 const knowIcons: Record<string, typeof Info> = { transit: TrainFront, cash: Banknote, conv: Store, manner: HandHeart, trash: Trash2, taxfree: Receipt };
@@ -53,7 +55,14 @@ function CityPage() {
       .map((x) => x.s);
   }, [styles, city]);
 
+  useEffect(() => {
+    if (window.location.hash !== "#smoking") return;
+    const timer = window.setTimeout(() => document.getElementById("smoking")?.scrollIntoView({ block: "start" }), 50);
+    return () => window.clearTimeout(timer);
+  }, [id]);
+
   if (!city) return null;
+  const spots = city.smokingSpots;
 
   const byCat = (cats: Category[]) => city.places.filter((p) => cats.includes(p.category));
   const go = (sid: string) => document.getElementById(sid)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -134,9 +143,14 @@ function CityPage() {
         ] as const).map(([sid, title, cats]) => (
           <section key={sid} id={sid} className="scroll-mt-32">
             <h2 className="text-xl font-bold">{title}</h2>
+            {sid === "food" && city.id === "osaka" && <p className="mt-3 rounded-2xl bg-muted p-3 text-xs text-muted-foreground">{foodNote}</p>}
             <div className="mt-4 space-y-3">
               {byCat([...cats]).map((p) => <PlaceCard key={p.id} place={p} />)}
             </div>
+            {sid === "shop" && city.id === "osaka" && <div className="mt-4 space-y-3">
+              <div className="rounded-3xl border border-border/60 bg-card p-4 shadow-soft"><p className="font-bold">{streetShoppingTips.title}</p><ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">{streetShoppingTips.lines.map((line) => <li key={line}>· {line}</li>)}</ul></div>
+              {city.goodToKnow.filter((g) => g.key === "taxfree").map((g) => <div key={g.key} className="rounded-3xl border border-primary/40 bg-primary/5 p-4 shadow-soft"><p className="font-bold">{g.title}</p><p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{g.body}</p></div>)}
+            </div>}
           </section>
         ))}
 
@@ -155,22 +169,49 @@ function CityPage() {
           </div>
         </section>
 
-        <section id="smoke" className="scroll-mt-32">
+        <section id="smoking" className="scroll-mt-32">
           <h2 className="flex items-center gap-2 text-xl font-bold"><Cigarette className="h-5 w-5" />흡연</h2>
           <ul className="mt-4 space-y-2 rounded-3xl border border-border/60 bg-card p-5 text-sm shadow-soft">
             {city.smokingTips.map((t) => <li key={t} className="flex gap-2"><span className="text-primary">•</span>{t}</li>)}
-            <li className="flex gap-2 text-muted-foreground"><span className="text-primary">•</span>과태료는 지역(구)마다 다르고, 적발 시 현장에서 부과될 수 있어요.</li>
+            {!spots && <li className="flex gap-2 text-muted-foreground"><span className="text-primary">•</span>과태료는 지역(구)마다 다르고, 적발 시 현장에서 부과될 수 있어요.</li>}
           </ul>
-          <p className="mt-3 rounded-2xl bg-muted p-4 text-sm">💡 일본은 2020년부터 실내 금연이 원칙이에요. 가게 입구에 '喫煙可' 표시가 있는지 확인하세요.</p>
-          <div className="mt-4 space-y-2">
-            {city.areas.map((a) => (
-              <a key={a} href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`喫煙所 ${a}`)}`} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("map_open", { area: a })}
-                className="flex items-center justify-between rounded-2xl border border-border bg-card px-4 py-3 text-sm">
-                <span><b>{a}</b> · 구글맵에서 근처 흡연소 찾기</span>
-                <ArrowRight className="h-4 w-4 text-primary" />
-              </a>
-            ))}
-          </div>
+          {spots ? <>
+            <div className="mt-6 space-y-6">
+              {areaOrder(city.id).map((area) => {
+                const list = spots.filter((spot) => spot.area === area);
+                return <section key={area}>
+                  <h3 className="mb-2 text-sm font-semibold text-muted-foreground">{area}</h3>
+                  <div className="space-y-2">
+                    {list.map((spot) => <div key={spot.name} className="rounded-2xl border border-border bg-card p-4">
+                      <p className="font-semibold">{spot.name}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{spot.setting} · {spot.hours}</p>
+                      <Button asChild variant="outline" size="sm" className="mt-3"><a href={mapSearchUrl(spot.mapQuery)} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("map_open", { area })}><MapPin />구글맵 열기</a></Button>
+                    </div>)}
+                    {area === "신세카이·텐노지" && <Button asChild variant="outline" className="h-auto w-full whitespace-normal py-3"><a href={mapSearchUrl("喫煙所 新世界")} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("map_open", { area: "신세카이" })}>구글맵에서 신세카이 근처 흡연소 찾기</a></Button>}
+                  </div>
+                </section>;
+              })}
+            </div>
+            <p className="mt-4 text-sm text-muted-foreground">운영 시간은 바뀔 수 있어요. 시 지정 흡연소는 대부분 저녁에 문을 닫아요.</p>
+            <Button asChild variant="outline" className="mt-3 h-auto w-full whitespace-normal py-3"><a href="https://www.city.osaka.lg.jp/kankyo/page/0000607135.html" target="_blank" rel="noopener noreferrer">오사카시 흡연 가능 장소 지도 보기</a></Button>
+            <div className="mt-6 rounded-3xl border border-primary/40 bg-primary/5 p-5 text-sm">
+              <p className="font-bold">담배 반입 (일본 세관 기준)</p>
+              <p className="mt-2 leading-relaxed text-muted-foreground">궐련은 200개비, 가열식 담배는 10갑까지 면세예요. 20세 미만은 면세가 안 돼요. 니코틴이 든 액상 전자담배는 일본에서 의약품으로 취급돼 반입이 제한돼요. 출국 전에 일본 세관 안내를 꼭 확인하세요.</p>
+              <Button asChild variant="outline" className="mt-3 w-full"><a href="https://www.customs.go.jp/kaigairyoko/menzei.htm" target="_blank" rel="noopener noreferrer">일본 세관 안내 보기</a></Button>
+            </div>
+            <p className="mt-4 text-xs text-muted-foreground">정보 기준: 오사카시 공식 안내 · 2026년 11월</p>
+          </> : <>
+            <p className="mt-3 rounded-2xl bg-muted p-4 text-sm">💡 일본은 2020년부터 실내 금연이 원칙이에요. 가게 입구에 '喫煙可' 표시가 있는지 확인하세요.</p>
+            <div className="mt-4 space-y-2">
+              {city.areas.map((a) => (
+                <a key={a} href={mapSearchUrl(`喫煙所 ${a}`)} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("map_open", { area: a })}
+                  className="flex items-center justify-between rounded-2xl border border-border bg-card px-4 py-3 text-sm">
+                  <span><b>{a}</b> · 구글맵에서 근처 흡연소 찾기</span>
+                  <ArrowRight className="h-4 w-4 text-primary" />
+                </a>
+              ))}
+            </div>
+          </>}
         </section>
 
         <footer className="space-y-1 border-t border-border pb-6 pt-6 text-center">

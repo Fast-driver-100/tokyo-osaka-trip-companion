@@ -4,7 +4,9 @@ import { ArrowLeft, ArrowRight, ChevronDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PlaceCard } from "@/components/PlaceCard";
 import { useSaved } from "@/context/SavedContext";
-import { briefingRemainingMinutes, briefingTaxFree, getCity, OSAKA_AREA_ORDER, osakaBriefingAreas, osakaBriefingCore, osakaBriefingSteps } from "@/data/cities";
+import { CourseRow } from "@/components/CourseRow";
+import { briefingRemainingMinutes, briefingTaxFree, foodNote, getCity, streetShoppingTips, OSAKA_AREA_ORDER, osakaBriefingAreas, osakaBriefingCore, osakaBriefingSteps } from "@/data/cities";
+import type { Place } from "@/data/cities";
 import { mapSearchUrl } from "@/lib/itinerary";
 import { readStorage, writeStorage } from "@/lib/storage";
 import { trackEvent } from "@/lib/track";
@@ -35,7 +37,7 @@ function OsakaDiagram() {
       <g className="fill-foreground" fontSize="14" fontWeight="600">
         <text x="20" y="24">간사이공항</text>
         <text x="20" y="67" fontSize="11" className="fill-muted-foreground">난카이 라피트</text>
-        <text x="155" y="104">우메다</text><text x="155" y="186">신사이바시</text>
+        <text x="155" y="104">우메다</text><text x="155" y="186">신사이바시</text><text x="236" y="186" fontSize="12" className="fill-muted-foreground">· 오렌지 스트리트</text>
         <text x="155" y="260">난바</text><text x="155" y="334">텐노지</text>
         <text x="202" y="260" fontSize="12" className="fill-muted-foreground">· 도톤보리</text>
         <text x="217" y="334" fontSize="12" className="fill-muted-foreground">· 신세카이</text>
@@ -62,10 +64,21 @@ function CoreStep({ step }: { step: number }) {
     <Button variant="ghost" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} className="mt-6 w-full border-t border-border pt-4">{expanded ? "접기" : "더 보기"}<ChevronDown className={expanded ? "rotate-180" : ""} /></Button>
     {expanded && <div className="mt-4 space-y-4 text-sm leading-relaxed text-muted-foreground">
       {content.details.map((detail) => <p key={detail}>{detail}</p>)}
+      {step === 3 && <section className="rounded-2xl border border-border bg-card p-4"><h2 className="font-bold text-foreground">{streetShoppingTips.title}</h2><ul className="mt-2 space-y-1.5">{streetShoppingTips.lines.map((line) => <li key={line}>· {line}</li>)}</ul></section>}
       {step === 3 && <section className="rounded-2xl border border-primary/40 bg-primary/5 p-4"><h2 className="font-bold text-foreground">{briefingTaxFree.title}</h2><p className="mt-2">{briefingTaxFree.body}</p></section>}
       {step === 4 && <Button asChild variant="outline" className="h-auto w-full whitespace-normal py-3"><a href={mapSearchUrl("喫煙所 難波")} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("map_open", { area: "난바" })}>구글맵에서 근처 흡연소 찾기</a></Button>}
+      {step === 4 && <Button asChild variant="outline" className="h-auto w-full whitespace-normal py-3"><Link to="/city/$id" params={{ id: "osaka" }} hash="smoking">동네별 흡연소 보기</Link></Button>}
     </div>}
   </>;
+}
+
+function AreaGroup({ area, places, defaultOpen }: { area: string; places: Place[]; defaultOpen: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  if (!places.length) return null;
+  return <section className="border-b border-border pb-3">
+    <Button variant="ghost" aria-expanded={open} onClick={() => setOpen((value) => !value)} className="h-auto w-full justify-between px-0 py-2 text-lg font-bold hover:bg-transparent">{area} · {places.length}곳<ChevronDown className={open ? "rotate-180" : ""} /></Button>
+    {open && <div className="mt-2 space-y-3">{places.map((place) => <PlaceCard key={place.id} place={place} />)}</div>}
+  </section>;
 }
 
 function BriefingPage() {
@@ -125,7 +138,7 @@ function BriefingPage() {
         {area.editorNote.trim() && <aside className="mt-4 border-l-2 border-primary bg-primary/5 p-3"><p className="text-xs font-bold text-primary">제이워크 한마디</p><p className="mt-1 text-sm">{area.editorNote}</p></aside>}
       </article>)}</div></>}
       {step >= 2 && step <= 4 && <CoreStep key={step} step={step} />}
-      {step === 5 && <><h1 className="text-2xl font-bold leading-snug">가고 싶은 곳에 하트를 눌러보세요</h1><div className="mt-6 space-y-7">{OSAKA_AREA_ORDER.map((area) => <section key={area}><h2 className="mb-3 text-lg font-bold">{area}</h2><div className="space-y-3">{city.places.filter((place) => place.area === area).map((place) => <PlaceCard key={place.id} place={place} />)}</div></section>)}</div></>}
+      {step === 5 && <><CourseRow className="-mx-5 mb-8" /><h1 className="text-2xl font-bold leading-snug">가고 싶은 곳에 하트를 눌러보세요</h1><p className="mt-3 rounded-2xl bg-muted p-3 text-xs text-muted-foreground">{foodNote}</p><div className="mt-6 space-y-3">{OSAKA_AREA_ORDER.map((area, index) => <AreaGroup key={area} area={area} places={city.places.filter((place) => place.area === area)} defaultOpen={index === 0} />)}</div></>}
     </div>
     <footer className="shrink-0 border-t border-border bg-background px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
       <p className="mb-2 text-center text-[10px] text-muted-foreground">정보 기준: 2026년 11월 · 현지 사정에 따라 바뀔 수 있어요</p>
