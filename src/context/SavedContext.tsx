@@ -25,11 +25,13 @@ export function SavedProvider({ children }: { children: ReactNode }) {
   const toggle = useCallback(
     (id: string) => {
       trackEvent("place_heart", { place_id: id, on: !saved.includes(id) });
-      setSaved((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+      const next = saved.includes(id) ? saved.filter((x) => x !== id) : [...saved, id];
+      writeStorage("saved", next);
+      setSaved(next);
     },
     [saved],
   );
-  return <Ctx.Provider value={{ saved, ready, clear: () => setSaved([]), isSaved: (id) => saved.includes(id), toggle }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ saved, ready, clear: () => { writeStorage("saved", []); setSaved([]); }, isSaved: (id) => saved.includes(id), toggle }}>{children}</Ctx.Provider>;
 }
 
 export function useSaved() {
