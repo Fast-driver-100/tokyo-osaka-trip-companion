@@ -20,7 +20,7 @@ export const Route = createFileRoute("/saved")({
 });
 
 function SavedPage() {
-  const { saved, toggle } = useSaved();
+  const { saved, toggle, clear } = useSaved();
   return <div className="px-5 pb-20 pt-6">
     <h1 className="text-2xl font-bold">저장한 곳</h1><p className="mt-2 text-sm text-muted-foreground" aria-live="polite">{saved.length}곳 저장했어요</p>
     {!saved.length ? <div className="py-16 text-center"><Heart className="mx-auto mb-5 h-10 w-10 text-primary" /><p className="leading-relaxed">아직 저장한 곳이 없어요. 브리핑에서 하트를 눌러보세요.</p><Button asChild className="mt-6 h-12 rounded-2xl"><Link to="/briefing/$id" params={{ id: "osaka" }}>브리핑 시작하기</Link></Button></div> : <>
@@ -37,5 +37,6 @@ function SavedPage() {
       })}</div>
       <div className="fixed bottom-[65px] left-1/2 z-20 w-full max-w-md -translate-x-1/2 border-t border-border bg-background/95 px-5 py-3 backdrop-blur"><Button asChild className="h-12 w-full rounded-2xl"><Link to="/itinerary">일정 만들기</Link></Button></div>
     </>}
+    <Button variant="ghost" className="mt-6 text-sm text-muted-foreground" disabled={!saved.length} onClick={() => { if (window.confirm("저장한 장소를 모두 지울까요?")) clear(); }}>저장 목록 비우기</Button>
   </div>;
 }

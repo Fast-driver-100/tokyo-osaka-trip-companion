@@ -32,3 +32,6 @@ use the editor.
 - Keep hardcoded briefing content and area ordering in `src/data/cities.ts`; this makes editor notes editable beside the existing city data.
 - Generate itineraries through pure browser-safe functions in `src/lib/itinerary.ts`; this keeps scheduling rules testable without services.
 - Let AppShell detect briefing routes and omit shared navigation there; the root still renders every child through Outlet and preserves SavedContext.
+- Read browser persistence after hydration through guarded storage helpers; never overwrite stored state before restoration completes.
+- Persist itinerary place IDs and a saved-list snapshot independently of SavedContext; explicit regeneration preserves user edits when hearts change.
+- Centralize outbound URLs and optional analytics configuration; initialize browser tracking only after mount and use TanStack head metadata instead of an unused index.html.
