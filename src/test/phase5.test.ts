@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cities, type Place } from "@/data/cities";
-import { buildItinerary, dayTimeline, editItinerary } from "@/lib/itinerary";
-import { hydrateDays, makeItineraryState } from "@/lib/itinerary-state";
+import { adjustedStay, buildItinerary, dayIsBusy, dayTimeline, editItinerary, mealBlocks } from "@/lib/itinerary";
+import { changeStay, hydrateDays, makeItineraryState, validItineraryState } from "@/lib/itinerary-state";
 
 function place(id: string): Place {
   const value = cities.flatMap((city) => city.places).find((p) => p.id === id);
@@ -51,5 +51,28 @@ describe("Phase 5 itinerary rules", () => {
   });
   it("drops a day made empty by editing", () => {
     expect(editItinerary([{ city: "osaka", places: [place("os-castle")] }], 0, 0, "delete")).toEqual([]);
+  });
+  it("clamps 15-minute adjustments between 15 and 240", () => {
+    expect(adjustedStay(20, -15)).toBe(15);
+    expect(adjustedStay(230, 15)).toBe(240);
+    expect(adjustedStay(70, 15)).toBe(85);
+    const state = changeStay(makeItineraryState(["umeda-kiji"]), place("umeda-kiji"), 15);
+    expect(hydrateDays(state)[0]?.places[0]?.stayMin).toBe(85);
+    expect(validItineraryState(JSON.parse(JSON.stringify(state)))).toBe(true);
+    expect(validItineraryState({ ...state, stayOverrides: { "umeda-kiji": 241 } })).toBe(false);
+  });
+  it("inserts concrete lunch and dinner gaps and uses corresponding loose blocks", () => {
+    const places = [place("umeda-kiji"), place("namba-mizuno")];
+    expect(dayTimeline(places, "09:00").map((row) => row.gap)).toEqual([180, 265]);
+    expect(mealBlocks(places)).toEqual(["오후", "저녁"]);
+  });
+  it("flags end times after 22:00 and exempts full-day visits", () => {
+    expect(dayIsBusy([place("os-castle")], "timed", "21:00")).toBe(true);
+    expect(dayIsBusy([place("os-castle")], "timed", "20:30")).toBe(false);
+    expect(dayIsBusy([place("os-usj")], "timed", "21:00")).toBe(false);
+  });
+  it("prevents adding another visit to the full-day park", () => {
+    const days = [{ city: "osaka", places: [place("os-castle")] }, { city: "osaka", places: [place("os-usj")] }];
+    expect(editItinerary(days, 0, 0, 1)).toBe(days);
   });
 });

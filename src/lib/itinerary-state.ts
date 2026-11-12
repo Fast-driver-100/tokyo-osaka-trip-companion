@@ -1,4 +1,4 @@
-import { cities, sampleOsakaPlaceIds } from "@/data/cities";
+import { cities, sampleOsakaPlaceIds, type Place } from "@/data/cities";
 import { buildItinerary, defaultDays, adjustedStay, type ItineraryDay } from "@/lib/itinerary";
 import { isStringArray } from "@/lib/storage";
 
