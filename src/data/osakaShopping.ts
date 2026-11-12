@@ -41,7 +41,7 @@ export const MUST_KNOW: MustKnowCard[] = [
 ];
 
 const P = "youtuberPick" as const;
-type Row = [string, string, string, string, string?];
+type Row = [string, string, string] | [string, string, string, string];
 const items = (prefix: string, rows: Row[]): ShoppingItem[] => rows.map(([name, nameJa, reason, caution], i) => ({ id: `${prefix}-${i + 1}`, name, nameJa, reason, sourceType: P, ...(caution ? { caution } : {}) }));
 
 export const SHOPPING_CATEGORIES: ShoppingCategory[] = [
