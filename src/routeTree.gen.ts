@@ -16,6 +16,8 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as BriefingIdRouteImport } from './routes/briefing.$id'
 import { Route as CityIdRouteImport } from './routes/city.$id'
+import { Route as ShoppingListRouteImport } from './routes/shopping/list'
+import { Route as ShoppingMustKnowRouteImport } from './routes/shopping/must-know'
 import { Route as StayIndexRouteImport } from './routes/stay.index'
 import { Route as StayIdRouteImport } from './routes/stay.$id'
 import { Route as StayAreasRouteImport } from './routes/stay.areas'
@@ -55,6 +57,16 @@ const CityIdRoute = CityIdRouteImport.update({
   path: '/city/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShoppingListRoute = ShoppingListRouteImport.update({
+  id: '/shopping/list',
+  path: '/shopping/list',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShoppingMustKnowRoute = ShoppingMustKnowRouteImport.update({
+  id: '/shopping/must-know',
+  path: '/shopping/must-know',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StayIndexRoute = StayIndexRouteImport.update({
   id: '/stay/',
   path: '/stay/',
@@ -79,6 +91,8 @@ export interface FileRoutesByFullPath {
   '/saved': typeof SavedRoute
   '/briefing/$id': typeof BriefingIdRoute
   '/city/$id': typeof CityIdRoute
+  '/shopping/list': typeof ShoppingListRoute
+  '/shopping/must-know': typeof ShoppingMustKnowRoute
   '/stay/$id': typeof StayIdRoute
   '/stay/areas': typeof StayAreasRoute
   '/stay/': typeof StayIndexRoute
@@ -91,6 +105,8 @@ export interface FileRoutesByTo {
   '/saved': typeof SavedRoute
   '/briefing/$id': typeof BriefingIdRoute
   '/city/$id': typeof CityIdRoute
+  '/shopping/list': typeof ShoppingListRoute
+  '/shopping/must-know': typeof ShoppingMustKnowRoute
   '/stay/$id': typeof StayIdRoute
   '/stay/areas': typeof StayAreasRoute
   '/stay': typeof StayIndexRoute
@@ -104,6 +120,8 @@ export interface FileRoutesById {
   '/saved': typeof SavedRoute
   '/briefing/$id': typeof BriefingIdRoute
   '/city/$id': typeof CityIdRoute
+  '/shopping/list': typeof ShoppingListRoute
+  '/shopping/must-know': typeof ShoppingMustKnowRoute
   '/stay/$id': typeof StayIdRoute
   '/stay/areas': typeof StayAreasRoute
   '/stay/': typeof StayIndexRoute
@@ -118,6 +136,8 @@ export interface FileRouteTypes {
     | '/saved'
     | '/briefing/$id'
     | '/city/$id'
+    | '/shopping/list'
+    | '/shopping/must-know'
     | '/stay/$id'
     | '/stay/areas'
     | '/stay/'
@@ -130,6 +150,8 @@ export interface FileRouteTypes {
     | '/saved'
     | '/briefing/$id'
     | '/city/$id'
+    | '/shopping/list'
+    | '/shopping/must-know'
     | '/stay/$id'
     | '/stay/areas'
     | '/stay'
@@ -142,6 +164,8 @@ export interface FileRouteTypes {
     | '/saved'
     | '/briefing/$id'
     | '/city/$id'
+    | '/shopping/list'
+    | '/shopping/must-know'
     | '/stay/$id'
     | '/stay/areas'
     | '/stay/'
@@ -155,6 +179,8 @@ export interface RootRouteChildren {
   SavedRoute: typeof SavedRoute
   BriefingIdRoute: typeof BriefingIdRoute
   CityIdRoute: typeof CityIdRoute
+  ShoppingListRoute: typeof ShoppingListRoute
+  ShoppingMustKnowRoute: typeof ShoppingMustKnowRoute
   StayIdRoute: typeof StayIdRoute
   StayAreasRoute: typeof StayAreasRoute
   StayIndexRoute: typeof StayIndexRoute
@@ -211,6 +237,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CityIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shopping/list': {
+      id: '/shopping/list'
+      path: '/shopping/list'
+      fullPath: '/shopping/list'
+      preLoaderRoute: typeof ShoppingListRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shopping/must-know': {
+      id: '/shopping/must-know'
+      path: '/shopping/must-know'
+      fullPath: '/shopping/must-know'
+      preLoaderRoute: typeof ShoppingMustKnowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stay/': {
       id: '/stay/'
       path: '/stay'
@@ -243,6 +283,8 @@ const rootRouteChildren: RootRouteChildren = {
   SavedRoute: SavedRoute,
   BriefingIdRoute: BriefingIdRoute,
   CityIdRoute: CityIdRoute,
+  ShoppingListRoute: ShoppingListRoute,
+  ShoppingMustKnowRoute: ShoppingMustKnowRoute,
   StayIdRoute: StayIdRoute,
   StayAreasRoute: StayAreasRoute,
   StayIndexRoute: StayIndexRoute,

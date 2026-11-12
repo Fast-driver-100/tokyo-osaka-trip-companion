@@ -1,3 +1,4 @@
+import { OSAKA_SHOPPING_SPOTS } from "@/data/osakaShopping";
 export type Category = "sight" | "food" | "shop" | "night" | "experience";
 export type TimeSlot = "morning" | "afternoon" | "evening" | "night" | "any";
 
@@ -16,6 +17,8 @@ export interface Place {
   mapQuery: string;
   closedDay?: string;
   storeType?: "official" | "resale" | "street";
+  nameJa?: string;
+  sourceType?: "official" | "youtuberPick" | "youtuberTip";
 }
 
 export interface SmokingSpot {
@@ -196,6 +199,7 @@ export const cities: City[] = [
       { id: "os-umeda", city: "osaka", area: "우메다", name: "우메다 스카이 빌딩", category: "night", stayMin: 60, tags: ["전망대", "야경"], timeSlot: "night", note: "공중 정원에서 내려다보는 오사카 야경.", mapQuery: "梅田スカイビル Umeda Sky Building" },
       ...OSAKA_FOOD,
       ...OSAKA_SHOPS,
+      ...OSAKA_SHOPPING_SPOTS,
     ],
     goodToKnow: commonGood("교통카드(ICOCA 등) 하나면 전철과 버스를 편하게 탈 수 있어요."),
     smokingTips: OSAKA_SMOKING_RULES,
