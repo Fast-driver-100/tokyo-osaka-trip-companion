@@ -6,6 +6,11 @@
 - [x] Home-screen manifest, hint and page metadata
 - [x] Briefing resume, date footer, keyboard navigation and Korean 404
 - [x] Rule tests and mobile/desktop end-to-end verification
+# 숙소 위치 안내
+- [ ] 제공된 숙소 동네·여행 스타일·팁 데이터 그대로 반영
+- [ ] 첫 방문 숙소 화면, 추천 결과, 전체 동네와 상세 화면
+- [ ] 공항 브리핑의 숙소 추천 내용만 제거
+- [ ] 추천·선택 규칙 검사 및 모바일/데스크톱 확인
 # Phase 4
 - [x] Osaka food/shop data, new area, smoking spots, text fixes
 - [x] Recommended courses
