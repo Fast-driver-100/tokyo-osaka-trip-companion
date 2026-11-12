@@ -10,3 +10,10 @@
 - [x] Osaka food/shop data, new area, smoking spots, text fixes
 - [x] Recommended courses
 - [x] Japanese phrasebook
+
+# Phase 5
+- [ ] P0: Nonempty generation, automatic days, meal windows and editable stay persistence
+- [ ] P0: Hide profile navigation and unconfigured outbound buttons
+- [ ] P1: Few-place courses, full-day isolation and day-load notices
+- [ ] P1: Course contents, dated trust labels and Tokyo cleanup
+- [ ] Rule tests and mobile/desktop end-to-end verification
