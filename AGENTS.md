@@ -37,3 +37,4 @@ use the editor.
 - Store itinerary stay overrides by place ID and the stepper-touched flag alongside settings; regeneration resets overrides while preserving explicitly selected day counts.
 - Centralize outbound URLs and optional analytics configuration; initialize browser tracking only after mount and use TanStack head metadata instead of an unused index.html.
 - Keep recommended courses in `src/data/courses.ts` as references to existing places; unmatched name refs are skipped, never invented.
+- Keep the saved context identity in a separate non-component module; Fast Refresh must not disconnect existing providers from refreshed consumers.
