@@ -24,6 +24,7 @@ export function CityCard({ city, wide = false }: { city: CityListItem; wide?: bo
       <div className="p-4">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-bold">{city.name}</h3>
+          {city.id === "tokyo" && <span className="rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">기본 정보</span>}
           {!city.ready && <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">준비 중</span>}
         </div>
         <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">{city.tagline}</p>

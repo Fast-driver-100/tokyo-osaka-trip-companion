@@ -1,5 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { ComingSoon } from "@/components/AppShell";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -12,5 +11,5 @@ export const Route = createFileRoute("/profile")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: () => <ComingSoon title="프로필" />,
+  beforeLoad: () => { throw redirect({ to: "/", replace: true }); },
 });

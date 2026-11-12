@@ -10,7 +10,7 @@ import { trackEvent } from "@/lib/track";
 export function isEditedItinerary(state: ItineraryState | null): boolean {
   if (!state) return false;
   const generated = makeItineraryState(state.savedSnapshot, state.days, state.style, state.start);
-  return JSON.stringify(generated.itinerary) !== JSON.stringify(state.itinerary);
+  return Object.keys(state.stayOverrides ?? {}).length > 0 || JSON.stringify(generated.itinerary) !== JSON.stringify(state.itinerary.filter((day) => day.placeIds.length));
 }
 
 export function useApplyCourse(onApplied?: (state: ItineraryState) => void) {
@@ -21,7 +21,7 @@ export function useApplyCourse(onApplied?: (state: ItineraryState) => void) {
     if (isEditedItinerary(stored) && !window.confirm("수정한 일정이 사라져요. 이 코스로 다시 만들까요?")) return;
     const ids = coursePlaces(course).map((place) => place.id);
     const saved = addMany(ids);
-    const state = makeItineraryState(saved, course.days, stored?.style ?? "timed", stored?.start ?? "09:00");
+    const state = makeItineraryState(saved, stored?.daysTouched ? stored.days : undefined, stored?.style ?? "timed", stored?.start ?? "09:00", stored?.daysTouched ?? false);
     writeStorage("itinerary", state);
     toast.success(`코스의 ${ids.length}곳을 저장 목록에 담았어요`);
     trackEvent("course_apply", { course_id: course.id });

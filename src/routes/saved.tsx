@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Heart, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { catStyle } from "@/components/PlaceCard";
+import { CourseRow } from "@/components/CourseRow";
 import { PlaceBadges } from "@/components/PlaceBadges";
 import { useSaved } from "@/context/SavedContext";
 import { areaOrder, cities } from "@/data/cities";
@@ -24,6 +25,7 @@ function SavedPage() {
   const { saved, toggle, clear } = useSaved();
   return <div className="px-5 pb-20 pt-6">
     <h1 className="text-2xl font-bold">저장한 곳</h1><p className="mt-2 text-sm text-muted-foreground" aria-live="polite">{saved.length}곳 저장했어요</p>
+    {saved.length > 0 && saved.length <= 2 && <aside className="mt-5"><p className="text-sm text-muted-foreground">저장한 곳이 {saved.length}곳이에요. 추천 코스로 채워볼까요?</p><CourseRow className="mt-4" inset={false} /></aside>}
     {!saved.length ? <div className="py-16 text-center"><Heart className="mx-auto mb-5 h-10 w-10 text-primary" /><p className="leading-relaxed">아직 저장한 곳이 없어요. 브리핑에서 하트를 눌러보세요.</p><Button asChild className="mt-6 h-12 rounded-2xl"><Link to="/briefing/$id" params={{ id: "osaka" }}>브리핑 시작하기</Link></Button></div> : <>
       <div className="mt-7 space-y-9">{cities.map((city) => {
         const places = city.places.filter((place) => saved.includes(place.id));

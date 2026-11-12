@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, Plane, Heart, CalendarDays, User } from "lucide-react";
+import { Home, Plane, Heart, CalendarDays } from "lucide-react";
 import type { ReactNode } from "react";
 import logo from "@/assets/jwalk_logo.asset.json";
 import { useSaved } from "@/context/SavedContext";
@@ -9,7 +9,6 @@ const tabs = [
   { to: "/destinations", label: "여행", icon: Plane, exact: false },
   { to: "/saved", label: "저장", icon: Heart, exact: false },
   { to: "/itinerary", label: "일정", icon: CalendarDays, exact: false },
-  { to: "/profile", label: "프로필", icon: User, exact: false },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -27,7 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>}
         <main className={briefing ? "flex-1" : "flex-1 pb-24"}>{children}</main>
         {!briefing && <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-border bg-background/95 backdrop-blur">
-          <ul className="grid grid-cols-5">
+          <ul className="grid grid-cols-4">
             {tabs.map(({ to, label, icon: Icon, exact }) => (
               <li key={to}>
                 <Link

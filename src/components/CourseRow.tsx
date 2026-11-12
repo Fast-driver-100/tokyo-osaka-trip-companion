@@ -5,9 +5,13 @@ import { useApplyCourse } from "@/hooks/use-apply-course";
 import type { ItineraryState } from "@/lib/itinerary-state";
 
 function CourseCard({ course, onApply }: { course: Course; onApply: (course: Course) => void }) {
+  const places = coursePlaces(course);
+  const areas = [...new Set(places.map((place) => place.area))];
   return <article className="flex w-64 shrink-0 snap-start flex-col rounded-3xl border border-border/60 bg-card p-4 shadow-soft">
     <h3 className="font-bold">{course.title}</h3>
     <p className="mt-1 flex-1 text-sm leading-snug text-muted-foreground">{course.tagline}</p>
+    <p className="mt-2 truncate text-xs text-muted-foreground" title={areas.join(" → ")}>{areas.join(" → ")}</p>
+    <div className="mt-2 flex flex-wrap gap-1">{places.slice(0, 5).map((place) => <span key={place.id} className="rounded-full bg-secondary px-2 py-1 text-[11px] text-secondary-foreground">{place.name}</span>)}{places.length > 5 && <span className="text-xs text-muted-foreground">외 {places.length - 5}곳</span>}</div>
     <p className="mt-3 text-xs font-semibold text-primary">{coursePlaces(course).length}곳 · {course.duration}</p>
     <Button className="mt-3 h-10 rounded-2xl" onClick={() => onApply(course)}>이 코스로 일정 만들기<ArrowRight /></Button>
   </article>;
