@@ -20,6 +20,7 @@ export interface StayArea {
   nameJa: string;
   tier: StayTier;
   priceTier: 1 | 2 | 3;
+  priceNote?: string;
   oneLiner: string;
   styles: TravelStyleId[];
   bestSpot: string;
@@ -572,6 +573,7 @@ export const AREAS: StayArea[] = [
     nameJa: "弁天町·ユニバーサルシティ",
     tier: "목적형",
     priceTier: 3,
+    priceNote: "벤텐초는 💰",
     oneLiner: "USJ 오픈런과 폐장 후 바로 침대행. USJ 가는 날 앞뒤로 1~2박만 따로 잡는 게 국룰",
     styles: ["usj", "family"],
     bestSpot:
