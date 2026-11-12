@@ -1,18 +1,8 @@
-import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from "react";
+import { useContext, useState, useCallback, useEffect, type ReactNode } from "react";
+import { SavedContext as Ctx } from "@/context/saved-context";
 import { cities } from "@/data/cities";
 import { isStringArray, readStorage, writeStorage } from "@/lib/storage";
 import { trackEvent } from "@/lib/track";
-
-interface SavedCtx {
-  saved: string[];
-  ready: boolean;
-  clear: () => void;
-  isSaved: (id: string) => boolean;
-  toggle: (id: string) => void;
-  addMany: (ids: string[]) => string[];
-}
-
-const Ctx = createContext<SavedCtx | null>(null);
 
 export function SavedProvider({ children }: { children: ReactNode }) {
   const [saved, setSaved] = useState<string[]>([]);
