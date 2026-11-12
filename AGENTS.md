@@ -38,3 +38,5 @@ use the editor.
 - Centralize outbound URLs and optional analytics configuration; initialize browser tracking only after mount and use TanStack head metadata instead of an unused index.html.
 - Keep recommended courses in `src/data/courses.ts` as references to existing places; unmatched name refs are skipped, never invented.
 - Keep the saved context identity in a separate non-component module; Fast Refresh must not disconnect existing providers from refreshed consumers.
+- Keep supplied accommodation content in typed constants in `src/data/osakaStay.ts`, selection rules in browser-safe `src/lib/stay.ts`, and accommodation outbound links in one config constant; this separates verbatim editorial data from testable recommendations.
+- Detect first-time landing after hydration using guarded storage reads and preserve the existing home for returning visitors; this prevents storage access during SSR and keeps navigation available after introduction.
