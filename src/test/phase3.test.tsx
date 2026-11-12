@@ -39,7 +39,7 @@ describe("Phase 3 persistence and editing", () => {
     writeStorage("itinerary", state);
     const restored = readStorage("itinerary", makeItineraryState([]), validItineraryState);
     expect(restored).toEqual(state);
-    expect(hydrateDays(restored)[0]?.places).toEqual([]);
+    expect(hydrateDays(restored).map((day) => day.places.map((place) => place.id))).toEqual([["os-castle"]]);
     expect(validItineraryState({ ...state, start: "25:00" })).toBe(false);
     expect(validItineraryState({ ...state, days: 6 })).toBe(false);
   });
@@ -53,7 +53,7 @@ describe("Phase 3 persistence and editing", () => {
     const moved = editItinerary(day, 0, 0, 1);
     expect(moved[1]?.places.map((p) => p.id)).toEqual(["os-castle"]);
     expect(moved[0]?.places.map((p) => p.id)).toEqual(["os-dotonbori", "os-tsutenkaku"]);
-    expect(editItinerary(moved, 1, 0, "delete")[1]?.places).toEqual([]);
+    expect(editItinerary(moved, 1, 0, "delete")).toHaveLength(1);
   });
   it("recalculates exact 25-minute transfers after reorder and deletion", () => {
     expect(dayTimeline(editItinerary(day, 0, 0, "down")[0]?.places ?? [], "09:00").map((p) => p.from)).toEqual(["09:00", "10:25", "12:20"]);

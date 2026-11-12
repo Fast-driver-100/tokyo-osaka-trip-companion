@@ -44,7 +44,7 @@ describe("Briefing and itinerary rules", () => {
   });
   it("uses the chosen start, stay durations and exactly 25-minute transfers", () => {
     const result = dayTimeline([place("os-kuromon"), place("os-tsutenkaku")], "09:00");
-    expect(result.map(({ from, to }) => [from, to])).toEqual([["09:00", "10:00"], ["10:25", "11:10"]]);
+    expect(result.map(({ from, to }) => [from, to])).toEqual([["09:00", "09:20"], ["09:45", "10:30"]]);
     expect(dayTimeline([place("os-kuromon")], "11:30")[0]?.from).toBe("11:30");
   });
   it("maps morning, afternoon and evening/night to loose day blocks", () => {

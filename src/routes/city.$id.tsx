@@ -8,6 +8,7 @@ import { CityVisual } from "@/components/CityCard";
 import { PlaceCard } from "@/components/PlaceCard";
 import { Button } from "@/components/ui/button";
 import { ConfiguredLink } from "@/components/ConfiguredLink";
+import { LINKS, OFFICIAL_LINKS } from "@/config/links";
 import { trackEvent } from "@/lib/track";
 
 export const Route = createFileRoute("/city/$id")({
@@ -73,13 +74,14 @@ function CityPage() {
         <CityVisual id={city.id} className="h-64 w-full" />
         <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-5 text-background">
-          <h1 className="text-3xl font-extrabold">{city.name}</h1>
+          <div className="flex items-center gap-2"><h1 className="text-3xl font-extrabold">{city.name}</h1>{id === "tokyo" && <span className="rounded-full bg-secondary px-2 py-1 text-xs text-secondary-foreground">기본 정보</span>}</div>
           <p className="mt-1 text-sm opacity-90">{city.tagline}</p>
           <p className="mt-2 flex items-center gap-1.5 text-xs opacity-90">
             <Plane className="h-3.5 w-3.5" /> {city.flightTime}
           </p>
         </div>
       </div>
+      {id === "tokyo" && <p className="mx-5 mt-4 rounded-2xl bg-muted p-4 text-sm">도쿄는 기본 정보만 제공해요. 오사카처럼 자세한 정보는 준비 중이에요.</p>}
       <div className="px-5 pt-4">
         {city.id === "osaka" ? <Button asChild className="h-12 w-full rounded-2xl">
         <Link to="/briefing/$id" params={{ id: city.id }}>
@@ -90,7 +92,7 @@ function CityPage() {
 
       <div className="sticky top-14 z-20 mt-4 border-b border-border/60 bg-background/95 backdrop-blur">
         <div className="flex gap-2 overflow-x-auto px-5 py-3 [scrollbar-width:none]">
-          {sections.map((s) => (
+          {sections.filter((s) => id !== "tokyo" || s.id !== "smoking").map((s) => (
             <button key={s.id} onClick={() => go(s.id)} className="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-medium">
               {s.label}
             </button>
@@ -127,10 +129,10 @@ function CityPage() {
                   {r.pros.map((p) => <li key={p} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{p}</li>)}
                   {r.cons.map((c) => <li key={c} className="flex gap-2 text-muted-foreground"><X className="mt-0.5 h-4 w-4 shrink-0" />{c}</li>)}
                 </ul>
-                <div className="mt-4 grid grid-cols-2 gap-2">
+                {(LINKS.agoda || LINKS.myrealtrip) && <div className="mt-4 grid grid-cols-2 gap-2">
                   <ConfiguredLink name="agoda" label="아고다에서 보기" affiliate className="h-auto flex-col rounded-2xl py-2 text-xs" />
                   <ConfiguredLink name="myrealtrip" label="마이리얼트립에서 보기" affiliate className="h-auto flex-col rounded-2xl py-2 text-xs" />
-                </div>
+                </div>}
               </div>
             ))}
           </div>
@@ -148,8 +150,8 @@ function CityPage() {
               {byCat([...cats]).map((p) => <PlaceCard key={p.id} place={p} />)}
             </div>
             {sid === "shop" && city.id === "osaka" && <div className="mt-4 space-y-3">
-              <div className="rounded-3xl border border-border/60 bg-card p-4 shadow-soft"><p className="font-bold">{streetShoppingTips.title}</p><ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">{streetShoppingTips.lines.map((line) => <li key={line}>· {line}</li>)}</ul></div>
-              {city.goodToKnow.filter((g) => g.key === "taxfree").map((g) => <div key={g.key} className="rounded-3xl border border-primary/40 bg-primary/5 p-4 shadow-soft"><p className="font-bold">{g.title}</p><p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{g.body}</p></div>)}
+              <div className="rounded-3xl border border-border/60 bg-card p-4 shadow-soft"><p className="font-bold">{streetShoppingTips.title}</p><ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">{streetShoppingTips.lines.map((line) => <li key={line}>· {line}</li>)}</ul><p className="mt-3 text-xs text-muted-foreground">{foodNote}</p></div>
+              {city.goodToKnow.filter((g) => g.key === "taxfree").map((g) => <div key={g.key} className="rounded-3xl border border-primary/40 bg-primary/5 p-4 shadow-soft"><p className="font-bold">{g.title}</p><p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{g.body}</p><Button asChild variant="outline" className="mt-3 h-auto w-full whitespace-normal py-3"><a href={OFFICIAL_LINKS.japanTaxFree} target="_blank" rel="noopener noreferrer">일본정부관광국 안내 보기</a></Button></div>)}
             </div>}
           </section>
         ))}
@@ -157,19 +159,20 @@ function CityPage() {
         <section id="know" className="scroll-mt-32">
           <h2 className="text-xl font-bold">알아두기</h2>
           <div className="mt-4 space-y-3">
-            {city.goodToKnow.map((g) => {
+            {city.goodToKnow.filter((g) => id !== "tokyo" || g.key !== "taxfree").map((g) => {
               const Icon = knowIcons[g.key] ?? Info;
               return (
                 <div key={g.key} className={`rounded-3xl border p-4 shadow-soft ${g.key === "taxfree" ? "border-primary/40 bg-primary/5" : "border-border/60 bg-card"}`}>
                   <p className="flex items-center gap-2 font-bold"><Icon className="h-4 w-4 text-primary" />{g.title}</p>
                   <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{g.body}</p>
+                  {g.key === "taxfree" && <Button asChild variant="outline" className="mt-3 h-auto w-full whitespace-normal py-3"><a href={OFFICIAL_LINKS.japanTaxFree} target="_blank" rel="noopener noreferrer">일본정부관광국 안내 보기</a></Button>}
                 </div>
               );
             })}
           </div>
         </section>
 
-        <section id="smoking" className="scroll-mt-32">
+        {id === "tokyo" ? <aside className="rounded-2xl border border-border bg-card p-4 text-sm">흡연·면세 규정은 확인 중이에요. 방문 전 공식 안내를 확인하세요.</aside> : <section id="smoking" className="scroll-mt-32">
           <h2 className="flex items-center gap-2 text-xl font-bold"><Cigarette className="h-5 w-5" />흡연</h2>
           <ul className="mt-4 space-y-2 rounded-3xl border border-border/60 bg-card p-5 text-sm shadow-soft">
             {city.smokingTips.map((t) => <li key={t} className="flex gap-2"><span className="text-primary">•</span>{t}</li>)}
@@ -199,7 +202,8 @@ function CityPage() {
               <p className="mt-2 leading-relaxed text-muted-foreground">궐련은 200개비, 가열식 담배는 10갑까지 면세예요. 20세 미만은 면세가 안 돼요. 니코틴이 든 액상 전자담배는 일본에서 의약품으로 취급돼 반입이 제한돼요. 출국 전에 일본 세관 안내를 꼭 확인하세요.</p>
               <Button asChild variant="outline" className="mt-3 w-full"><a href="https://www.customs.go.jp/kaigairyoko/menzei.htm" target="_blank" rel="noopener noreferrer">일본 세관 안내 보기</a></Button>
             </div>
-            <p className="mt-4 text-xs text-muted-foreground">정보 기준: 오사카시 공식 안내 · 2026년 11월</p>
+            <div className="mt-3 flex flex-col gap-2"><Button asChild variant="outline" className="h-auto whitespace-normal py-3"><a href={OFFICIAL_LINKS.osakaStreetSmoking} target="_blank" rel="noopener noreferrer">오사카시 길거리 흡연 안내</a></Button><Button asChild variant="outline" className="h-auto whitespace-normal py-3"><a href={OFFICIAL_LINKS.osakaIndoorSmoking} target="_blank" rel="noopener noreferrer">오사카부 실내 금연 안내</a></Button></div>
+            <p className="mt-4 text-xs text-muted-foreground">확인일 2026.11.11 · 오사카시 공식 목록(2026.11.1 갱신) 기준</p>
           </> : <>
             <p className="mt-3 rounded-2xl bg-muted p-4 text-sm">💡 일본은 2020년부터 실내 금연이 원칙이에요. 가게 입구에 '喫煙可' 표시가 있는지 확인하세요.</p>
             <div className="mt-4 space-y-2">
@@ -212,11 +216,11 @@ function CityPage() {
               ))}
             </div>
           </>}
-        </section>
+        </section>}
 
         <footer className="space-y-1 border-t border-border pb-6 pt-6 text-center">
           <p className="text-xs text-muted-foreground">정보 기준: 2026년 11월 · 현지 사정에 따라 바뀔 수 있어요</p>
-          <p className="text-[11px] text-muted-foreground/80">일부 링크는 제휴 링크이며 제이워크가 수수료를 받을 수 있어요. 가격은 달라지지 않아요.</p>
+          {recs.length > 0 && (LINKS.agoda || LINKS.myrealtrip) && <p className="text-[11px] text-muted-foreground/80">일부 링크는 제휴 링크이며 제이워크가 수수료를 받을 수 있어요. 가격은 달라지지 않아요.</p>}
         </footer>
       </div>
     </div>
