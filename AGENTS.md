@@ -40,3 +40,4 @@ use the editor.
 - Keep the saved context identity in a separate non-component module; Fast Refresh must not disconnect existing providers from refreshed consumers.
 - Keep supplied accommodation content in typed constants in `src/data/osakaStay.ts`, selection rules in browser-safe `src/lib/stay.ts`, and accommodation outbound links in one config constant; this separates verbatim editorial data from testable recommendations.
 - Detect first-time landing after hydration using guarded storage reads and preserve the existing home for returning visitors; this prevents storage access during SSR and keeps navigation available after introduction.
+- Keep shopping-list content and non-street shopping spots in `src/data/osakaShopping.ts`; the shopping checklist uses its own storage key, separate from saved places.
