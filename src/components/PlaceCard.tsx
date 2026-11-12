@@ -34,6 +34,7 @@ export function PlaceCard({ place }: { place: Place }) {
             <Heart className={`h-5 w-5 ${saved ? "fill-primary text-primary" : "text-muted-foreground"}`} />
           </Button>
         </div>
+        {place.nameJa && <p className="mt-0.5 text-xs text-muted-foreground">{place.nameJa}</p>}
         <p className="mt-0.5 text-xs text-muted-foreground">
           {place.area} · 머무름 {place.stayMin}분
         </p>
