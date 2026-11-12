@@ -1,4 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { isReturningVisitor } from "@/lib/stay";
+import { writeStorage } from "@/lib/storage";
 import { Compass, Heart, CalendarCheck, ArrowRight } from "lucide-react";
 import hero from "@/assets/hero_tokyo_street.jpg";
 import { cityList } from "@/data/cities";
@@ -28,6 +31,15 @@ const steps = [
 ];
 
 function Index() {
+  const navigate = useNavigate();
+  const [checked, setChecked] = useState(false);
+  useEffect(() => {
+    const returning = isReturningVisitor();
+    writeStorage("stay-intro-seen", true);
+    if (!returning) { void navigate({ to: "/stay", replace: true }); }
+    else setChecked(true);
+  }, [navigate]);
+  if (!checked) return null;
   return (
     <div>
       <section className="relative mx-4 mt-4 overflow-hidden rounded-[2rem] shadow-soft">

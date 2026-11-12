@@ -16,6 +16,9 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as BriefingIdRouteImport } from './routes/briefing.$id'
 import { Route as CityIdRouteImport } from './routes/city.$id'
+import { Route as StayIndexRouteImport } from './routes/stay.index'
+import { Route as StayIdRouteImport } from './routes/stay.$id'
+import { Route as StayAreasRouteImport } from './routes/stay.areas'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +55,21 @@ const CityIdRoute = CityIdRouteImport.update({
   path: '/city/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StayIndexRoute = StayIndexRouteImport.update({
+  id: '/stay/',
+  path: '/stay/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StayIdRoute = StayIdRouteImport.update({
+  id: '/stay/$id',
+  path: '/stay/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StayAreasRoute = StayAreasRouteImport.update({
+  id: '/stay/areas',
+  path: '/stay/areas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +79,9 @@ export interface FileRoutesByFullPath {
   '/saved': typeof SavedRoute
   '/briefing/$id': typeof BriefingIdRoute
   '/city/$id': typeof CityIdRoute
+  '/stay/$id': typeof StayIdRoute
+  '/stay/areas': typeof StayAreasRoute
+  '/stay/': typeof StayIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +91,9 @@ export interface FileRoutesByTo {
   '/saved': typeof SavedRoute
   '/briefing/$id': typeof BriefingIdRoute
   '/city/$id': typeof CityIdRoute
+  '/stay/$id': typeof StayIdRoute
+  '/stay/areas': typeof StayAreasRoute
+  '/stay': typeof StayIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +104,9 @@ export interface FileRoutesById {
   '/saved': typeof SavedRoute
   '/briefing/$id': typeof BriefingIdRoute
   '/city/$id': typeof CityIdRoute
+  '/stay/$id': typeof StayIdRoute
+  '/stay/areas': typeof StayAreasRoute
+  '/stay/': typeof StayIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +118,9 @@ export interface FileRouteTypes {
     | '/saved'
     | '/briefing/$id'
     | '/city/$id'
+    | '/stay/$id'
+    | '/stay/areas'
+    | '/stay/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +130,9 @@ export interface FileRouteTypes {
     | '/saved'
     | '/briefing/$id'
     | '/city/$id'
+    | '/stay/$id'
+    | '/stay/areas'
+    | '/stay'
   id:
     | '__root__'
     | '/'
@@ -109,6 +142,9 @@ export interface FileRouteTypes {
     | '/saved'
     | '/briefing/$id'
     | '/city/$id'
+    | '/stay/$id'
+    | '/stay/areas'
+    | '/stay/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,6 +155,9 @@ export interface RootRouteChildren {
   SavedRoute: typeof SavedRoute
   BriefingIdRoute: typeof BriefingIdRoute
   CityIdRoute: typeof CityIdRoute
+  StayIdRoute: typeof StayIdRoute
+  StayAreasRoute: typeof StayAreasRoute
+  StayIndexRoute: typeof StayIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -172,6 +211,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CityIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/stay/': {
+      id: '/stay/'
+      path: '/stay'
+      fullPath: '/stay/'
+      preLoaderRoute: typeof StayIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stay/$id': {
+      id: '/stay/$id'
+      path: '/stay/$id'
+      fullPath: '/stay/$id'
+      preLoaderRoute: typeof StayIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stay/areas': {
+      id: '/stay/areas'
+      path: '/stay/areas'
+      fullPath: '/stay/areas'
+      preLoaderRoute: typeof StayAreasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -183,6 +243,9 @@ const rootRouteChildren: RootRouteChildren = {
   SavedRoute: SavedRoute,
   BriefingIdRoute: BriefingIdRoute,
   CityIdRoute: CityIdRoute,
+  StayIdRoute: StayIdRoute,
+  StayAreasRoute: StayAreasRoute,
+  StayIndexRoute: StayIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
