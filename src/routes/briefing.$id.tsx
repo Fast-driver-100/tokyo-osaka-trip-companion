@@ -10,6 +10,7 @@ import type { Place } from "@/data/cities";
 import { mapSearchUrl } from "@/lib/itinerary";
 import { readStorage, writeStorage } from "@/lib/storage";
 import { trackEvent } from "@/lib/track";
+import { LINKS, OFFICIAL_LINKS } from "@/config/links";
 import { ConfiguredLink } from "@/components/ConfiguredLink";
 
 export const Route = createFileRoute("/briefing/$id")({
@@ -60,12 +61,12 @@ function CoreStep({ step }: { step: number }) {
   return <>
     <h1 className="text-2xl font-bold">{content.title}</h1>
     <ol className="mt-8 space-y-7">{content.points.map((point) => <li key={point} className="text-xl font-semibold leading-relaxed">{point}</li>)}</ol>
-    {step === 2 && <div className="mt-7 grid grid-cols-2 gap-3"><ConfiguredLink name="rapit" label="라피트 티켓 보기" affiliate className="h-auto flex-col rounded-2xl py-3" /><ConfiguredLink name="esim" label="eSIM 보기" affiliate className="h-auto flex-col rounded-2xl py-3" /></div>}
+    {step === 2 && (LINKS.rapit || LINKS.esim) && <div className="mt-7 grid grid-cols-2 gap-3"><ConfiguredLink name="rapit" label="라피트 티켓 보기" affiliate className="h-auto flex-col rounded-2xl py-3" /><ConfiguredLink name="esim" label="eSIM 보기" affiliate className="h-auto flex-col rounded-2xl py-3" /></div>}
     <Button variant="ghost" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} className="mt-6 w-full border-t border-border pt-4">{expanded ? "접기" : "더 보기"}<ChevronDown className={expanded ? "rotate-180" : ""} /></Button>
     {expanded && <div className="mt-4 space-y-4 text-sm leading-relaxed text-muted-foreground">
       {content.details.map((detail) => <p key={detail}>{detail}</p>)}
-      {step === 3 && <section className="rounded-2xl border border-border bg-card p-4"><h2 className="font-bold text-foreground">{streetShoppingTips.title}</h2><ul className="mt-2 space-y-1.5">{streetShoppingTips.lines.map((line) => <li key={line}>· {line}</li>)}</ul></section>}
-      {step === 3 && <section className="rounded-2xl border border-primary/40 bg-primary/5 p-4"><h2 className="font-bold text-foreground">{briefingTaxFree.title}</h2><p className="mt-2">{briefingTaxFree.body}</p></section>}
+      {step === 3 && <section className="rounded-2xl border border-border bg-card p-4"><h2 className="font-bold text-foreground">{streetShoppingTips.title}</h2><ul className="mt-2 space-y-1.5">{streetShoppingTips.lines.map((line) => <li key={line}>· {line}</li>)}</ul><p className="mt-3 text-xs">{foodNote}</p></section>}
+      {step === 3 && <section className="rounded-2xl border border-primary/40 bg-primary/5 p-4"><h2 className="font-bold text-foreground">{briefingTaxFree.title}</h2><p className="mt-2">{briefingTaxFree.body}</p><Button asChild variant="outline" className="mt-3 h-auto w-full whitespace-normal py-3"><a href={OFFICIAL_LINKS.japanTaxFree} target="_blank" rel="noopener noreferrer">일본정부관광국 안내 보기</a></Button></section>}
       {step === 4 && <Button asChild variant="outline" className="h-auto w-full whitespace-normal py-3"><a href={mapSearchUrl("喫煙所 難波")} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("map_open", { area: "난바" })}>구글맵에서 근처 흡연소 찾기</a></Button>}
       {step === 4 && <Button asChild variant="outline" className="h-auto w-full whitespace-normal py-3"><Link to="/city/$id" params={{ id: "osaka" }} hash="smoking">동네별 흡연소 보기</Link></Button>}
     </div>}
@@ -142,6 +143,7 @@ function BriefingPage() {
     </div>
     <footer className="shrink-0 border-t border-border bg-background px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
       <p className="mb-2 text-center text-[10px] text-muted-foreground">정보 기준: 2026년 11월 · 현지 사정에 따라 바뀔 수 있어요</p>
+      {step === 2 && (LINKS.rapit || LINKS.esim) && <p className="mb-2 text-center text-[10px] text-muted-foreground">일부 링크는 제휴 링크이며 제이워크가 수수료를 받을 수 있어요. 가격은 달라지지 않아요.</p>}
       {step === 5 && <p aria-live="polite" className="mb-2 text-center text-sm font-semibold">{saved.length}곳 선택됨</p>}
       <div className="flex gap-3"><Button variant="outline" disabled={step === 0} onClick={() => changeStep(-1)} className="h-12 rounded-2xl"><ArrowLeft />이전</Button>
       {step === 5 ? saved.length ? <Button asChild className="h-12 flex-1 rounded-2xl"><Link to="/itinerary">일정 만들기<ArrowRight /></Link></Button> : <Button disabled className="h-12 flex-1 rounded-2xl">일정 만들기<ArrowRight /></Button> : <Button onClick={() => changeStep(1)} className="h-12 flex-1 rounded-2xl">다음<ArrowRight /></Button>}</div>
