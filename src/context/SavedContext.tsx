@@ -1,6 +1,6 @@
 import { useContext, useState, useCallback, useEffect, type ReactNode } from "react";
 import { SavedContext as Ctx } from "@/context/saved-context";
-import { cities } from "@/data/cities";
+import { isKnownPlaceId } from "@/data/cities";
 import { isStringArray, readStorage, writeStorage } from "@/lib/storage";
 import { trackEvent } from "@/lib/track";
 
@@ -8,8 +8,7 @@ export function SavedProvider({ children }: { children: ReactNode }) {
   const [saved, setSaved] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    const ids = new Set(cities.flatMap((city) => city.places.map((place) => place.id)));
-    setSaved([...new Set(readStorage("saved", [], isStringArray))].filter((id) => ids.has(id)));
+    setSaved([...new Set(readStorage("saved", [], isStringArray))].filter(isKnownPlaceId));
     setReady(true);
   }, []);
   useEffect(() => { if (ready) writeStorage("saved", saved); }, [ready, saved]);

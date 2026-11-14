@@ -1,4 +1,4 @@
-import { getCity, type Place } from "@/data/cities";
+import { getCity, placeById, type Place } from "@/data/cities";
 
 export type CourseRef = { id: string } | { name: string };
 export interface Course {
@@ -21,8 +21,9 @@ export const courses: Course[] = [
 /** Resolves refs to existing Osaka places; unmatched refs are skipped. Exact name wins over partial match. */
 export function coursePlaces(course: Course): Place[] {
   const places = getCity("osaka")?.places ?? [];
+  const osakaPlace = (id: string) => { const place = placeById(id); return place?.city === "osaka" ? place : undefined; };
   const found = course.refs.flatMap((ref) => {
-    const place = "id" in ref ? places.find((p) => p.id === ref.id) : places.find((p) => p.name === ref.name) ?? places.find((p) => p.name.includes(ref.name));
+    const place = "id" in ref ? osakaPlace(ref.id) : places.find((p) => p.name === ref.name) ?? places.find((p) => p.name.includes(ref.name));
     return place ? [place] : [];
   });
   return found.filter((place, index) => found.findIndex((p) => p.id === place.id) === index);

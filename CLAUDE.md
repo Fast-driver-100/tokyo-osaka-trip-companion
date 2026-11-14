@@ -64,7 +64,8 @@ AppShell은 상단 헤더 + 하단 5탭(숙소 · 홈 · 여행 · 저장 · 일
 - `Place { id, city, area, name, category, stayMin, timeSlot, tags, note, mapQuery, mealKind?, fullDay?, closedDay?, storeType?, nameJa?, sourceType? }`
   - `category`: sight | food | shop | night | experience / `timeSlot`: morning | afternoon | evening | night | any
 - 오사카 `places` = 기본 장소 + `OSAKA_FOOD` + `OSAKA_SHOPS` + `OSAKA_SHOPPING_SPOTS`(osakaShopping.ts에서 import)
-- **주의:** 파일 하단 루프가 import 시점에 `place.mealKind`, `stayMin`, `fullDay`를 ID 집합·이름 매칭으로 **변경(mutate)** 한다. 리터럴에 적힌 `stayMin`이 실제 값이 아닐 수 있다.
+- `mealKind`(snack/light/full), `stayMin`, `fullDay`는 각 장소 데이터에 **직접** 적는다. 런타임에 장소 객체를 바꾸는 코드를 추가하지 말 것. 식사 장소의 관례: snack 20분, light 40분 이상, full 70분 이상.
+- 장소 조회는 `allPlaces`, `placeById(id)`, `isKnownPlaceId(id)`만 사용한다. `cities.flatMap(...).find(...)`를 새로 쓰지 말 것.
 - 그 외: `cityList`, `getCity`, `areaOrder`/`OSAKA_AREA_ORDER`(일정 정렬 순서), 브리핑 콘텐츠(`osakaBriefing*`), `sampleOsakaPlaceIds`(저장 0개일 때 일정 기본값), `STAY_STYLES`
 
 ### 기타 데이터
@@ -100,4 +101,3 @@ AppShell은 상단 헤더 + 하단 5탭(숙소 · 홈 · 여행 · 저장 · 일
 
 ## 알려진 구조적 개선 과제
 1. 숙소 모델 이중화: `cities.ts`의 `StayArea`/`STAY_STYLES`(/city 숙소 섹션)와 `osakaStay.ts`의 `StayArea`/`TRAVEL_STYLES`(/stay)가 같은 이름의 다른 타입. 링크(`LINKS.agoda` vs `AFFILIATE_LINKS`)와 지도 URL 헬퍼(`mapSearchUrl` vs `stayMapUrl`)도 중복.
-2. 장소 데이터 import 시점 변형 + 장소 인덱스 부재: `cities.flatMap(c => c.places)`와 `find`가 여러 파일에 반복된다.
