@@ -5,11 +5,11 @@ const storeLabel = { official: "공식 매장", resale: "중고·리셀", street
 
 export function PlaceBadges({ place, tags = false }: { place: Place; tags?: boolean }) {
   if (place.mealKind !== "snack" && !place.closedDay && !place.storeType && !place.sourceType && !(tags && place.tags.length)) return null;
-  return <div className="mt-1.5 flex flex-wrap gap-1">
-    {place.mealKind === "snack" && <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground">간식</span>}
-    {place.storeType && <span className="rounded-full border border-primary/40 bg-primary/5 px-2 py-0.5 text-[11px] font-semibold text-primary">{storeLabel[place.storeType]}</span>}
+  return <div className="mt-2 flex flex-wrap gap-1">
+    {place.mealKind === "snack" && <span className="rounded-sm px-1.5 py-0.5 text-[11px] font-semibold leading-none bg-secondary text-secondary-foreground">간식</span>}
+    {place.storeType && <span className="rounded-sm px-1.5 py-0.5 text-[11px] font-semibold leading-none bg-accent text-accent-foreground">{storeLabel[place.storeType]}</span>}
     {place.sourceType && <SourceBadge type={place.sourceType} />}
-    {place.closedDay && <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">정기휴무: {place.closedDay}</span>}
-    {tags && place.tags.map((t) => <span key={t} className="rounded-full bg-secondary px-2 py-0.5 text-[11px] text-secondary-foreground">#{t}</span>)}
+    {place.closedDay && <span className="rounded-sm px-1.5 py-0.5 text-[11px] font-semibold leading-none border border-destructive/30 text-destructive">{place.closedDay} 휴무</span>}
+    {tags && place.tags.map((t) => <span key={t} className="px-0.5 py-0.5 text-[11px] text-muted-foreground">#{t}</span>)}
   </div>;
 }

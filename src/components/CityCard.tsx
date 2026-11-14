@@ -19,20 +19,18 @@ export function CityVisual({ id, className = "" }: { id: string; className?: str
 
 export function CityCard({ city, wide = false }: { city: CityListItem; wide?: boolean }) {
   const inner = (
-    <div className={`overflow-hidden rounded-3xl border border-border/60 bg-card shadow-soft ${city.ready ? "" : "opacity-55"}`}>
-      <CityVisual id={city.id} className={`w-full ${wide ? "h-40" : "h-32"}`} />
-      <div className="p-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold">{city.name}</h3>
-          {city.id === "tokyo" && <span className="rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">기본 정보</span>}
-          {!city.ready && <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">준비 중</span>}
-        </div>
-        <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">{city.tagline}</p>
+    <div className={city.ready ? "" : "opacity-50"}>
+      <CityVisual id={city.id} className={`w-full rounded-md ${wide ? "h-44" : "h-32"}`} />
+      <div className="mt-2.5 flex items-baseline justify-between gap-2">
+        <h3 className="text-[1.1875rem] font-extrabold tracking-[-0.035em]">{city.name}</h3>
+        {city.id === "tokyo" && <span className="text-xs font-semibold text-muted-foreground">기본 정보만</span>}
+        {!city.ready && <span className="text-xs font-semibold text-muted-foreground">준비 중</span>}
       </div>
+      <p className="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{city.tagline}</p>
     </div>
   );
   return city.ready ? (
-    <Link to="/city/$id" params={{ id: city.id }} className="block">
+    <Link to="/city/$id" params={{ id: city.id }} className="block rounded-md">
       {inner}
     </Link>
   ) : (

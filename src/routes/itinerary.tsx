@@ -85,7 +85,7 @@ function ItineraryPage() {
     </div>;
   };
   return <div className="px-5 pt-6">
-    <h1 className="text-2xl font-bold">여행 일정</h1>
+    <h1 className="text-display">여행 일정</h1>
     {loaded && savedChanged(saved, state.savedSnapshot) && <p role="status" className="mt-4 text-sm text-muted-foreground">저장 목록이 바뀌었어요. '다시 만들기'를 눌러 반영하세요.</p>}
     <div className="mt-4 flex gap-2"><Button variant="outline" onClick={regenerate} disabled={!loaded}><RotateCcw />다시 만들기</Button><Button variant="outline" onClick={copy} disabled={!loaded}><Copy />일정 복사</Button></div>
     <div className="mt-5 space-y-4 border-y border-border py-4">
@@ -99,7 +99,7 @@ function ItineraryPage() {
     {itinerary.length > days && <p className="mt-4 text-sm text-muted-foreground">도시별 일정과 테마파크 하루, 하루 최대 5곳과 여유 시간을 지키려면 {itinerary.length}일이 필요해요.</p>}
 
     <div className="mt-8 space-y-10">{itinerary.map((day, dayIndex) => <section key={`${day.city}-${dayIndex}`} className="border-b border-border pb-7">
-      <div className="flex items-center justify-between gap-2"><h2 className="text-xl font-bold">{dayIndex + 1}일차 · {getCity(day.city)?.name}</h2>{day.places.length >= 2 && <Button asChild variant="outline" size="sm"><a href={dayRouteUrl(day.places)} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("map_open", { day: dayIndex + 1 })}><RouteIcon />오늘 경로 열기</a></Button>}</div>
+      <div className="flex items-center justify-between gap-2"><h2 className="text-title">{dayIndex + 1}일차 · {getCity(day.city)?.name}</h2>{day.places.length >= 2 && <Button asChild variant="outline" size="sm"><a href={dayRouteUrl(day.places)} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("map_open", { day: dayIndex + 1 })}><RouteIcon />오늘 경로 열기</a></Button>}</div>
       {dayIsBusy(day.places, style, start) && <p className="mt-2 text-xs text-muted-foreground">일정이 빡빡해요. 장소를 다른 날로 옮기거나 빼보세요.</p>}
       {style === "loose" && <p className="mt-2 text-sm text-muted-foreground">여유롭게 즐기세요</p>}
       {style === "timed" ? <ol className="mt-6">{dayTimeline(day.places, start).map(({ place, from, to, gap }, index) => <li key={place.id} className="relative ml-1 border-l-2 border-primary/25 pb-3 pl-5"><span className="absolute -left-[6px] top-1.5 h-2.5 w-2.5 rounded-full bg-primary" />{gap > 0 && <p className="mb-3 border-y border-border py-3 text-xs text-muted-foreground">자유 시간 · {gap}분</p>}<p className="text-sm font-semibold text-primary">{from}–{to}</p><h3 className="mt-1 font-bold">{place.name}</h3><p className="mt-1 text-xs text-muted-foreground">{place.area} · 머무름 {place.stayMin}분</p><PlaceBadges place={place} tags /><PlaceMapLink place={place} />{controls(dayIndex, place)}{index < day.places.length - 1 && <p className="py-3 text-xs text-muted-foreground">이동 약 25분 (대략)</p>}</li>)}</ol> : <div className="mt-6 space-y-6">{(["오전", "오후", "저녁"] as const).filter((block) => mealBlocks(day.places).includes(block)).map((block) => <section key={block}><h3 className="mb-3 text-sm font-bold text-primary">{block}</h3><div className="space-y-4">{day.places.filter((_, index) => mealBlocks(day.places)[index] === block).map((place) => <article key={place.id} className="border-l-2 border-border pl-4"><h4 className="font-semibold">{place.name}</h4><p className="mt-1 text-xs text-muted-foreground">{place.area}</p><PlaceBadges place={place} tags /><PlaceMapLink place={place} />{controls(dayIndex, place)}</article>)}</div></section>)}</div>}

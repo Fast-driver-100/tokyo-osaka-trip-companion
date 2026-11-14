@@ -16,32 +16,37 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { saved } = useSaved();
   const briefing = useLocation().pathname.startsWith("/briefing/");
   return (
-    <div className="min-h-screen bg-muted/60">
-      <div className="relative mx-auto flex min-h-screen max-w-md flex-col bg-background shadow-soft">
-        {!briefing && <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border/60 bg-background/90 px-5 backdrop-blur">
-          <Link to="/" className="flex items-center gap-2">
-            <img src={logo.url} alt="제이워크 로고" className="h-8 w-8 rounded-lg" />
-            <span className="text-base font-bold tracking-tight">제이워크</span>
-            <span className="text-xs font-medium text-muted-foreground">J-Walk</span>
-          </Link>
+    <div className="min-h-dvh bg-[oklch(0.94_0.008_85)]">
+      <div className="relative mx-auto flex min-h-dvh max-w-md flex-col bg-background">
+        {!briefing && <header className="sticky top-0 z-30 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+          <div className="flex h-14 items-center justify-between border-b border-foreground/10 px-5">
+            <Link to="/" className="-mx-1 flex min-h-11 items-center gap-2 rounded-md px-1">
+              <img src={logo.url} alt="" className="h-6 w-6 rounded-md" />
+              <span className="text-base font-extrabold tracking-[-0.04em]">제이워크</span>
+              <span className="text-xs font-semibold text-muted-foreground">J-Walk</span>
+            </Link>
+          </div>
         </header>}
-        <main className={briefing ? "flex-1" : "flex-1 pb-24"}>{children}</main>
-        {!briefing && <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-border bg-background/95 backdrop-blur">
-          <ul className="grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
+        <main className={briefing ? "flex-1" : "flex-1 pb-[calc(var(--tabbar-height)+env(safe-area-inset-bottom)+1.5rem)]"}>{children}</main>
+        {!briefing && <nav aria-label="주요 메뉴" className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-foreground/10 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
+          <ul className="grid h-[var(--tabbar-height)] grid-cols-5">
             {tabs.map(({ to, label, icon: Icon, exact }) => (
-              <li key={to}>
+              <li key={to} className="flex">
                 <Link
                   to={to}
                   activeOptions={{ exact }}
-                  className="relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-muted-foreground data-[status=active]:text-primary"
+                  className="group relative flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold tracking-[-0.01em] text-muted-foreground transition-colors data-[status=active]:text-foreground"
                 >
-                  <Icon className="h-5 w-5" />
+                  <span aria-hidden="true" className="absolute inset-x-4 top-0 h-[3px] rounded-b-sm bg-primary opacity-0 transition-opacity group-data-[status=active]:opacity-100 motion-reduce:transition-none" />
+                  <span className="relative">
+                    <Icon className="h-[1.375rem] w-[1.375rem]" strokeWidth={1.6} />
+                    {to === "/saved" && saved.length > 0 && (
+                      <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-sm bg-primary px-1 text-[10px] font-bold leading-none text-primary-foreground tabular-nums">
+                        {saved.length}
+                      </span>
+                    )}
+                  </span>
                   {label}
-                  {to === "/saved" && saved.length > 0 && (
-                    <span className="absolute right-[28%] top-1.5 rounded-full bg-primary px-1.5 text-[10px] text-primary-foreground">
-                      {saved.length}
-                    </span>
-                  )}
                 </Link>
               </li>
             ))}
@@ -55,11 +60,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 export function ComingSoon({ title }: { title: string }) {
   return (
     <div className="px-5 pt-8">
-      <h1 className="text-2xl font-bold">{title}</h1>
-      <div className="mt-8 rounded-3xl border border-dashed border-border bg-card p-10 text-center shadow-soft">
-        <p className="text-lg font-semibold">곧 만들어져요</p>
-        <p className="mt-1 text-sm text-muted-foreground">조금만 기다려 주세요.</p>
-      </div>
+      <h1 className="text-display">{title}</h1>
+      <p className="mt-6 text-body text-muted-foreground">아직 만드는 중이에요.</p>
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import { Heart, Landmark, UtensilsCrossed, ShoppingBag, MoonStar, Sparkles } from "lucide-react";
 import type { Category, Place } from "@/data/cities";
 import { useSaved } from "@/context/SavedContext";
-import { Button } from "@/components/ui/button";
 import { PlaceBadges } from "@/components/PlaceBadges";
 
 export const catStyle: Record<Category, { icon: typeof Heart; cls: string }> = {
@@ -12,42 +11,34 @@ export const catStyle: Record<Category, { icon: typeof Heart; cls: string }> = {
   experience: { icon: Sparkles, cls: "bg-cat-exp" },
 };
 
+/** One place as a list row. Place lists wrap these in a `rows` container for hairline dividers. */
 export function PlaceCard({ place }: { place: Place }) {
   const { isSaved, toggle, ready } = useSaved();
   const saved = isSaved(place.id);
   const { icon: Icon, cls } = catStyle[place.category];
   return (
-    <div className="flex gap-4 rounded-3xl border border-border/60 bg-card p-3 shadow-soft">
-      <div className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl ${cls}`}>
-        <Icon className="h-8 w-8 text-foreground/70" />
+    <article className="flex gap-3.5 py-4">
+      <div className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${cls}`}>
+        <Icon className="h-[1.125rem] w-[1.125rem] text-foreground/70" strokeWidth={1.75} />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="flex items-start justify-between gap-2">
-          <h4 className="font-bold leading-tight">{place.name}</h4>
-          <Button variant="ghost" size="icon"
-            disabled={!ready}
-            onClick={() => toggle(place.id)}
-            aria-label={saved ? "저장 해제" : "저장"}
-            aria-pressed={saved}
-            className="-m-1 rounded-full p-1"
-          >
-            <Heart className={`h-5 w-5 ${saved ? "fill-primary text-primary" : "text-muted-foreground"}`} />
-          </Button>
-        </div>
-        {place.nameJa && <p className="mt-0.5 text-xs text-muted-foreground">{place.nameJa}</p>}
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          {place.area} · 머무름 {place.stayMin}분
-        </p>
+        <h4 className="text-base font-bold leading-snug tracking-[-0.025em]">{place.name}</h4>
+        {place.nameJa && <p className="text-ja mt-0.5" lang="ja">{place.nameJa}</p>}
+        <p className="mt-1 flex gap-2 text-xs font-medium text-muted-foreground"><span>{place.area}</span><span className="text-foreground/25" aria-hidden="true">|</span><span>약 {place.stayMin}분</span></p>
         <PlaceBadges place={place} />
-        <p className="mt-1.5 text-sm leading-snug">{place.note}</p>
-        <div className="mt-2 flex flex-wrap gap-1">
-          {place.tags.map((t) => (
-            <span key={t} className="rounded-full bg-secondary px-2 py-0.5 text-[11px] text-secondary-foreground">
-              #{t}
-            </span>
-          ))}
-        </div>
+        <p className="mt-2 text-sm leading-relaxed text-foreground/80">{place.note}</p>
+        {place.tags.length > 0 && <p className="mt-1.5 text-xs text-muted-foreground">{place.tags.map((t) => `#${t}`).join("  ")}</p>}
       </div>
-    </div>
+      <button
+        type="button"
+        disabled={!ready}
+        onClick={() => toggle(place.id)}
+        aria-label={saved ? `${place.name} 저장 해제` : `${place.name} 저장`}
+        aria-pressed={saved}
+        className="-mr-2 -mt-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-md transition-transform active:scale-90 disabled:opacity-40 motion-reduce:active:scale-100"
+      >
+        <Heart className={`h-5 w-5 transition-colors ${saved ? "fill-primary text-primary" : "text-foreground/45"}`} strokeWidth={1.75} />
+      </button>
+    </article>
   );
 }

@@ -17,13 +17,14 @@ export const Route = createFileRoute("/shopping/must-know")({
 });
 
 function MustKnowPage() {
-  return <div className="px-5 pt-5">
-    <Button asChild variant="ghost" size="sm" className="-ml-2"><Link to="/shopping/list"><ArrowLeft />쇼핑 리스트</Link></Button>
-    <h1 className="mt-3 text-2xl font-bold">쇼핑 전에 꼭 알아야 할 것</h1>
-    <div className="mt-6 space-y-4">{MUST_KNOW.map((card) => <article key={card.title} className="rounded-3xl border border-border bg-card p-5 shadow-soft">
-      <SourceBadge type={card.sourceType} withSub />
-      <h2 className="mt-2 text-lg font-bold">{card.title}</h2>
-      <ul className="mt-3 space-y-2 text-sm leading-relaxed">{card.lines.map((line) => <li key={line}>· {line}</li>)}</ul>
+  return <div className="px-5 pt-3">
+    <Button asChild variant="ghost" className="-ml-3 min-h-11 px-3 text-muted-foreground"><Link to="/shopping/list"><ArrowLeft />쇼핑 목록</Link></Button>
+    <h1 className="mt-3 text-display">사기 전에<br />알아 둘 것</h1>
+    <p className="mt-3 text-body text-muted-foreground">면세, 반입 금지 품목, 기내 반입 규칙이에요. 공식 정보 위주로 모았어요.</p>
+    <div className="mt-6 space-y-12 pb-6">{MUST_KNOW.map((card) => <article key={card.title} className="rule-top">
+      <h2 className="text-heading">{card.title}</h2>
+      <div className="mt-2"><SourceBadge type={card.sourceType} withSub /></div>
+      <ul className="mt-4 space-y-2.5 text-sm leading-relaxed">{card.lines.map((line) => <li key={line} className="flex gap-2.5"><span aria-hidden="true" className="mt-[0.6rem] h-1 w-1 shrink-0 rounded-full bg-foreground/50" /><span>{line}</span></li>)}</ul>
       {card.tip && <div className="mt-4"><SourcedNote line={card.tip} /></div>}
     </article>)}</div>
   </div>;

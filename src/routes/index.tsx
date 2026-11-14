@@ -2,7 +2,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { isReturningVisitor } from "@/lib/stay";
 import { writeStorage } from "@/lib/storage";
-import { Compass, Heart, CalendarCheck, ArrowRight } from "lucide-react";
+import { Compass, Heart, CalendarCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import hero from "@/assets/hero_tokyo_street.jpg";
 import { cityList } from "@/data/cities";
 import { CityCard } from "@/components/CityCard";
@@ -25,9 +26,9 @@ export const Route = createFileRoute("/")({
 });
 
 const steps = [
-  { icon: Compass, title: "도시를 알아보고", desc: "권역과 숙소 동네를 한눈에" },
-  { icon: Heart, title: "가고 싶은 곳에 하트", desc: "마음에 드는 곳만 골라 저장" },
-  { icon: CalendarCheck, title: "일정 자동 완성", desc: "저장한 곳으로 동선 정리" },
+  { icon: Compass, title: "동네부터 봐요", desc: "어디서 자고 어디서 놀지 감을 잡아요" },
+  { icon: Heart, title: "갈 곳에 하트를 눌러요", desc: "마음에 드는 곳만 저장해 두면 돼요" },
+  { icon: CalendarCheck, title: "일정은 알아서 짜여요", desc: "저장한 곳을 동네끼리 묶어서 하루씩 나눠요" },
 ];
 
 function Index() {
@@ -42,53 +43,43 @@ function Index() {
   if (!checked) return null;
   return (
     <div>
-      <section className="relative mx-4 mt-4 overflow-hidden rounded-[2rem] shadow-soft">
-        <img src={hero} alt="도쿄 거리 횡단보도를 건너는 사람들" width={1024} height={1280} className="h-[460px] w-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-foreground/85 via-foreground/30 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-6 text-background">
-          <h1 className="text-[26px] font-extrabold leading-snug">
-            검색은 끝났어요.
-            <br />
-            공항에서 10분이면 여행 준비 끝.
-          </h1>
-          <p className="mt-2 text-sm opacity-90">계획 없이 떠나도, 걸음은 J처럼</p>
-          <div className="mt-5 flex flex-col gap-2">
-            <Link to="/briefing/$id" params={{ id: "osaka" }} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-primary font-semibold text-primary-foreground">
-              10분 공항 브리핑 시작하기 <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link to="/destinations" className="flex h-12 items-center justify-center rounded-2xl bg-background/90 font-semibold text-foreground">
-              도시 고르기
-            </Link>
+      <section>
+        <img src={hero} alt="사람들이 건너는 일본 도심의 횡단보도" width={1024} height={1280} className="h-72 w-full object-cover" />
+        <div className="px-5 pt-7">
+          <p className="text-sm font-semibold text-primary">계획 없이 떠나도, 걸음은 J처럼</p>
+          <h1 className="mt-2 text-[2.125rem] font-extrabold leading-[1.18] tracking-[-0.045em]">오사카 여행 준비,<br />공항에서 10분이면<br />끝나요</h1>
+          <p className="mt-4 text-body text-muted-foreground">어느 동네가 어떤지, 뭘 먹고 어디서 사는지, 길에서 지킬 규칙까지. 탑승 전에 한 번 훑어보세요.</p>
+          <div className="mt-6 grid gap-2">
+            <Button asChild className="h-13 text-[0.9375rem]"><Link to="/briefing/$id" params={{ id: "osaka" }}>공항 브리핑 시작하기</Link></Button>
+            <Button asChild variant="outline" className="h-12"><Link to="/destinations">다른 도시 보기</Link></Button>
           </div>
         </div>
       </section>
 
       <HomeScreenHint />
-      <section className="px-5 pt-10">
-        <h2 className="text-xl font-bold">여행 준비, 세 단계</h2>
-        <ol className="mt-4 space-y-3">
+      <section className="rule-top mx-5 mt-12">
+        <h2 className="text-heading">이렇게 쓰면 돼요</h2>
+        <ol className="rows mt-2">
           {steps.map(({ icon: Icon, title, desc }, i) => (
-            <li key={title} className="flex items-center gap-4 rounded-3xl border border-border/60 bg-card p-4 shadow-soft">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                <Icon className="h-5 w-5" />
+            <li key={title} className="flex items-start gap-4 py-4">
+              <span className="w-6 shrink-0 text-[1.375rem] font-extrabold leading-none tabular-nums text-primary">{i + 1}</span>
+              <div className="min-w-0 flex-1">
+                <p className="text-base font-bold tracking-[-0.02em]">{title}</p>
+                <p className="mt-0.5 text-sm text-muted-foreground">{desc}</p>
               </div>
-              <div>
-                <p className="text-xs font-semibold text-primary">{i + 1}단계</p>
-                <p className="font-bold">{title}</p>
-                <p className="text-sm text-muted-foreground">{desc}</p>
-              </div>
+              <Icon className="mt-0.5 h-5 w-5 shrink-0 text-foreground/30" strokeWidth={1.6} aria-hidden="true" />
             </li>
           ))}
         </ol>
       </section>
 
-      <CourseRow className="pt-10" />
+      <CourseRow className="mt-12" />
 
-      <section className="pt-10">
-        <h2 className="px-5 text-xl font-bold">어디로 떠나요?</h2>
+      <section className="mt-12">
+        <h2 className="rule-top mx-5 text-heading">도시별 가이드</h2>
         <div className="mt-4 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
           {cityList.map((c) => (
-            <div key={c.id} className="w-56 shrink-0 snap-start">
+            <div key={c.id} className="w-48 shrink-0 snap-start">
               <CityCard city={c} />
             </div>
           ))}

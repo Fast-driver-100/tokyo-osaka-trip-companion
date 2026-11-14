@@ -73,50 +73,100 @@
 }
 
 :root {
-  --radius: 1rem;
-  --background: oklch(0.985 0.006 85);
-  --foreground: oklch(0.22 0.005 60);
+  --radius: 0.625rem;
+  /* Ivory paper, white cards, warm ink, sage accent. */
+  --background: oklch(0.982 0.007 88);
+  --foreground: oklch(0.235 0.008 75);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.005 60);
+  --card-foreground: oklch(0.235 0.008 75);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.005 60);
-  --primary: oklch(0.62 0.17 150);
-  --primary-foreground: oklch(0.99 0.005 85);
-  --secondary: oklch(0.955 0.01 85);
-  --secondary-foreground: oklch(0.3 0.005 60);
-  --muted: oklch(0.95 0.008 85);
-  --muted-foreground: oklch(0.52 0.01 60);
-  --accent: oklch(0.95 0.03 150);
-  --accent-foreground: oklch(0.3 0.08 150);
-  --destructive: oklch(0.6 0.22 27);
+  --popover-foreground: oklch(0.235 0.008 75);
+  --primary: oklch(0.53 0.065 158);
+  --primary-foreground: oklch(0.99 0.004 88);
+  --secondary: oklch(0.955 0.009 88);
+  --secondary-foreground: oklch(0.33 0.01 75);
+  --muted: oklch(0.955 0.009 88);
+  --muted-foreground: oklch(0.5 0.012 75);
+  --accent: oklch(0.95 0.018 150);
+  --accent-foreground: oklch(0.36 0.05 158);
+  --destructive: oklch(0.57 0.17 30);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.91 0.008 85);
-  --input: oklch(0.91 0.008 85);
-  --ring: oklch(0.62 0.17 150);
-  --chart-1: oklch(0.62 0.17 150);
-  --chart-2: oklch(0.82 0.16 85);
-  --chart-3: oklch(0.63 0.2 28);
-  --chart-4: oklch(0.5 0.01 60);
-  --chart-5: oklch(0.7 0.1 230);
-  --sidebar: oklch(0.985 0.006 85);
-  --sidebar-foreground: oklch(0.22 0.005 60);
-  --sidebar-primary: oklch(0.62 0.17 150);
+  --border: oklch(0.92 0.012 85);
+  --input: oklch(0.89 0.012 85);
+  --ring: oklch(0.53 0.065 158);
+  --chart-1: oklch(0.53 0.065 158);
+  --chart-2: oklch(0.8 0.1 85);
+  --chart-3: oklch(0.6 0.13 35);
+  --chart-4: oklch(0.5 0.012 75);
+  --chart-5: oklch(0.65 0.06 230);
+  --sidebar: oklch(0.982 0.007 88);
+  --sidebar-foreground: oklch(0.235 0.008 75);
+  --sidebar-primary: oklch(0.53 0.065 158);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.95 0.008 85);
-  --sidebar-accent-foreground: oklch(0.22 0.005 60);
-  --sidebar-border: oklch(0.91 0.008 85);
-  --sidebar-ring: oklch(0.62 0.17 150);
-  --shadow-soft: 0 1px 2px oklch(0.22 0.005 60 / 4%), 0 6px 20px -8px oklch(0.22 0.005 60 / 10%);
-  --cat-sight: linear-gradient(135deg, oklch(0.93 0.05 230), oklch(0.96 0.03 200));
-  --cat-food: linear-gradient(135deg, oklch(0.93 0.06 50), oklch(0.96 0.04 85));
-  --cat-shop: linear-gradient(135deg, oklch(0.93 0.05 340), oklch(0.96 0.03 10));
-  --cat-night: linear-gradient(135deg, oklch(0.9 0.05 285), oklch(0.95 0.03 260));
-  --cat-exp: linear-gradient(135deg, oklch(0.93 0.06 150), oklch(0.96 0.04 120));
+  --sidebar-accent: oklch(0.955 0.009 88);
+  --sidebar-accent-foreground: oklch(0.235 0.008 75);
+  --sidebar-border: oklch(0.92 0.012 85);
+  --sidebar-ring: oklch(0.53 0.065 158);
+  /* One elevation for tappable cards, one lift for selected controls. */
+  --shadow-soft: 0 -1px 0 oklch(0.3 0.02 75 / 6%), 0 -8px 24px -16px oklch(0.3 0.02 75 / 18%);
+  --shadow-lift: 0 1px 2px oklch(0.4 0.06 158 / 18%), 0 6px 14px -6px oklch(0.4 0.06 158 / 35%);
+  --tabbar-height: 4rem;
+  --cat-sight: linear-gradient(135deg, oklch(0.94 0.03 230), oklch(0.97 0.015 200));
+  --cat-food: linear-gradient(135deg, oklch(0.94 0.04 60), oklch(0.97 0.02 85));
+  --cat-shop: linear-gradient(135deg, oklch(0.94 0.03 350), oklch(0.97 0.015 20));
+  --cat-night: linear-gradient(135deg, oklch(0.93 0.03 285), oklch(0.965 0.015 260));
+  --cat-exp: linear-gradient(135deg, oklch(0.94 0.03 155), oklch(0.97 0.015 120));
 }
 
 @theme inline {
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --shadow-soft: var(--shadow-soft);
+  --shadow-lift: var(--shadow-lift);
+}
+
+/*
+ * J-Walk visual language: Osaka station signage on ivory paper.
+ * Heavy, tight Korean headings; Japanese names set small underneath; ink rules instead of boxes;
+ * sage only where something is chosen or current. Shadows are reserved for things that float.
+ */
+@utility text-display { font-size: 1.875rem; line-height: 1.22; font-weight: 800; letter-spacing: -0.04em; }
+@utility text-title { font-size: 1.375rem; line-height: 1.3; font-weight: 800; letter-spacing: -0.035em; }
+@utility text-heading { font-size: 1.0625rem; line-height: 1.4; font-weight: 700; letter-spacing: -0.02em; }
+@utility text-body { font-size: 0.9375rem; line-height: 1.7; letter-spacing: -0.01em; }
+@utility text-caption { font-size: 0.75rem; line-height: 1.5; font-weight: 500; }
+/* Japanese sub-line under a Korean name, like the second line of a station sign. */
+@utility text-ja { font-size: 0.75rem; line-height: 1.4; font-weight: 500; letter-spacing: 0.02em; color: var(--muted-foreground); }
+
+/* Section opener: a heavy ink rule across the top, heading sits right under it. */
+@utility rule-top { border-top: 3px solid var(--foreground); padding-top: 0.875rem; }
+/* Row lists separated by hairlines rather than boxed cards. */
+@utility rows { & > * + * { border-top: 1px solid var(--border); } }
+
+/* Flat bordered block, for content that genuinely needs a container. */
+@utility card { border-radius: 0.875rem; border: 1px solid var(--border); background-color: var(--card); }
+@utility surface { border-radius: 0.75rem; border: 1px solid var(--border); background-color: var(--card); }
+
+/* Square toggle. State comes from aria-pressed; data-order shows pick order (1st, 2nd). */
+@utility chip {
+  position: relative; display: inline-flex; align-items: center; gap: 0.5rem;
+  min-height: 2.75rem; padding: 0.5rem 0.875rem; border-radius: 0.5rem;
+  border: 1px solid var(--input); background-color: var(--card); color: var(--foreground);
+  font-size: 0.875rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; text-align: left;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 100ms ease;
+  &:hover { border-color: var(--foreground); }
+  &:active { transform: translateY(1px); }
+  &[aria-pressed="true"] { background-color: var(--foreground); border-color: var(--foreground); color: var(--background); }
+  &:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+  &:disabled:hover { border-color: var(--input); }
+  &:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { transition: none; &:active { transform: none; } }
+}
+/* Pick-order marker inside a selected chip. */
+@utility chip-order {
+  display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem;
+  border-radius: 0.25rem; background-color: var(--primary); color: var(--primary-foreground);
+  font-size: 0.6875rem; font-weight: 800; font-variant-numeric: tabular-nums;
 }
 
 @utility bg-cat-sight { background-image: var(--cat-sight); }
@@ -135,9 +185,33 @@
     border-color: var(--color-border);
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     font-family: var(--font-sans);
     background-color: var(--color-background);
     color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  h1, h2, h3, h4 {
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
   }
 }

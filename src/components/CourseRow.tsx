@@ -1,4 +1,3 @@
-import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { courses, coursePlaces, type Course } from "@/data/courses";
 import { useApplyCourse } from "@/hooks/use-apply-course";
@@ -6,14 +5,14 @@ import type { ItineraryState } from "@/lib/itinerary-state";
 
 function CourseCard({ course, onApply }: { course: Course; onApply: (course: Course) => void }) {
   const places = coursePlaces(course);
-  const areas = [...new Set(places.map((place) => place.area))];
-  return <article className="flex w-64 shrink-0 snap-start flex-col rounded-3xl border border-border/60 bg-card p-4 shadow-soft">
-    <h3 className="font-bold">{course.title}</h3>
-    <p className="mt-1 flex-1 text-sm leading-snug text-muted-foreground">{course.tagline}</p>
-    <p className="mt-2 truncate text-xs text-muted-foreground" title={areas.join(" → ")}>{areas.join(" → ")}</p>
-    <div className="mt-2 flex flex-wrap gap-1">{places.slice(0, 5).map((place) => <span key={place.id} className="rounded-full bg-secondary px-2 py-1 text-[11px] text-secondary-foreground">{place.name}</span>)}{places.length > 5 && <span className="text-xs text-muted-foreground">외 {places.length - 5}곳</span>}</div>
-    <p className="mt-3 text-xs font-semibold text-primary">{coursePlaces(course).length}곳 · {course.duration}</p>
-    <Button className="mt-3 h-10 rounded-2xl" onClick={() => onApply(course)}>이 코스로 일정 만들기<ArrowRight /></Button>
+  return <article className="flex w-[17rem] shrink-0 snap-start flex-col rounded-md border border-foreground/15 bg-card">
+    <div className="flex items-center justify-between border-b border-foreground/10 px-4 py-2 text-xs font-bold text-muted-foreground"><span>{course.duration}</span><span className="tabular-nums">{places.length}곳</span></div>
+    <div className="flex flex-1 flex-col px-4 pb-4 pt-3">
+      <h3 className="text-heading">{course.title}</h3>
+      <p className="mt-1 text-sm leading-snug text-muted-foreground">{course.tagline}</p>
+      <ol className="mt-3 flex-1 space-y-1">{places.slice(0, 5).map((place, i) => <li key={place.id} className="flex gap-2 text-[0.8125rem]"><span className="w-3 shrink-0 font-bold tabular-nums text-primary">{i + 1}</span><span className="truncate">{place.name}</span></li>)}{places.length > 5 && <li className="pl-5 text-xs text-muted-foreground">외 {places.length - 5}곳</li>}</ol>
+      <Button variant="secondary" className="mt-4 h-11" onClick={() => onApply(course)}>이 코스로 일정 짜기</Button>
+    </div>
   </article>;
 }
 
@@ -21,8 +20,8 @@ export function CourseRow({ className = "", inset = true, onApplied }: { classNa
   const apply = useApplyCourse(onApplied);
   const pad = inset ? "px-5" : "";
   return <section className={className}>
-    <h2 className={`${pad} text-xl font-bold leading-snug`}>고르기 귀찮다면 추천 코스로 시작하세요</h2>
-    <p className={`${pad} mt-1 text-sm text-muted-foreground`}>계획은 제이워크가 할게요. 출발만 하세요.</p>
+    <div className={inset ? "mx-5" : ""}><h2 className="rule-top text-heading">추천 코스</h2>
+    <p className="mt-1 text-sm text-muted-foreground">고르기 귀찮을 때 쓰세요. 누르면 장소가 저장되고 일정이 바로 짜여요.</p></div>
     <div className={`mt-4 flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:none] ${pad}`}>
       {courses.map((course) => <CourseCard key={course.id} course={course} onApply={apply} />)}
     </div>

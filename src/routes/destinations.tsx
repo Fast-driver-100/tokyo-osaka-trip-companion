@@ -20,14 +20,14 @@ export const Route = createFileRoute("/destinations")({
 function Destinations() {
   return (
     <div className="px-5 pt-6">
-      <h1 className="text-2xl font-bold">어디로 떠나요?</h1>
+      <h1 className="text-display">어디로 떠나요?</h1>
       <p className="mt-1 text-sm text-muted-foreground">도시를 골라 여행 준비를 시작하세요.</p>
       <div className="mt-6 space-y-4">
         {cityList.map((c) => (
           <div key={c.id}>
             <CityCard city={c} wide />
             {!c.ready && (
-              <ConfiguredLink name="waitlistForm" label="오픈 알림 받기" className="mt-2 h-11 w-full rounded-2xl" />
+              <ConfiguredLink name="waitlistForm" label="오픈 알림 받기" className="mt-2 h-11 w-full" />
             )}
           </div>
         ))}

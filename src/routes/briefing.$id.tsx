@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ChevronDown, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PlaceCard } from "@/components/PlaceCard";
 import { useSaved } from "@/context/SavedContext";
@@ -59,15 +59,15 @@ function CoreStep({ step }: { step: number }) {
   const content = osakaBriefingCore[step];
   if (!content) return null;
   return <>
-    <h1 className="text-2xl font-bold">{content.title}</h1>
+    <h1 className="text-display">{content.title}</h1>
     <ol className="mt-8 space-y-7">{content.points.map((point) => <li key={point} className="text-xl font-semibold leading-relaxed">{point}</li>)}</ol>
-    {step === 2 && (LINKS.rapit || LINKS.esim) && <div className="mt-7 grid grid-cols-2 gap-3"><ConfiguredLink name="rapit" label="라피트 티켓 보기" affiliate className="h-auto flex-col rounded-2xl py-3" /><ConfiguredLink name="esim" label="eSIM 보기" affiliate className="h-auto flex-col rounded-2xl py-3" /></div>}
+    {step === 2 && (LINKS.rapit || LINKS.esim) && <div className="mt-7 grid grid-cols-2 gap-3"><ConfiguredLink name="rapit" label="라피트 티켓 보기" affiliate className="h-auto flex-col py-3" /><ConfiguredLink name="esim" label="eSIM 보기" affiliate className="h-auto flex-col py-3" /></div>}
     <Button variant="ghost" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} className="mt-6 w-full border-t border-border pt-4">{expanded ? "접기" : "더 보기"}<ChevronDown className={expanded ? "rotate-180" : ""} /></Button>
     {expanded && <div className="mt-4 space-y-4 text-sm leading-relaxed text-muted-foreground">
       {content.details.map((detail) => <p key={detail}>{detail}</p>)}
-      {step === 3 && <div className="grid gap-2"><Button asChild variant="outline" className="h-auto w-full justify-start whitespace-normal py-3"><Link to="/shopping/must-know">🧾 쇼핑 전에 꼭 알아야 할 것</Link></Button><Button asChild variant="outline" className="h-auto w-full justify-start whitespace-normal py-3"><Link to="/shopping/list">🛍️ 쇼핑 리스트</Link></Button></div>}
-      {step === 3 && <section className="rounded-2xl border border-border bg-card p-4"><h2 className="font-bold text-foreground">{streetShoppingTips.title}</h2><ul className="mt-2 space-y-1.5">{streetShoppingTips.lines.map((line) => <li key={line}>· {line}</li>)}</ul><p className="mt-3 text-xs">{foodNote}</p></section>}
-      {step === 3 && <section className="rounded-2xl border border-primary/40 bg-primary/5 p-4"><h2 className="font-bold text-foreground">{briefingTaxFree.title}</h2><p className="mt-2">{briefingTaxFree.body}</p><Button asChild variant="outline" className="mt-3 h-auto w-full whitespace-normal py-3"><a href={OFFICIAL_LINKS.japanTaxFree} target="_blank" rel="noopener noreferrer">일본정부관광국 안내 보기</a></Button></section>}
+      {step === 3 && <div className="grid gap-2"><Button asChild variant="outline" className="h-auto w-full justify-start whitespace-normal py-3"><Link to="/shopping/must-know">쇼핑 전에 꼭 알아야 할 것</Link></Button><Button asChild variant="outline" className="h-auto w-full justify-start whitespace-normal py-3"><Link to="/shopping/list">🛍️ 쇼핑 리스트</Link></Button></div>}
+      {step === 3 && <section className="surface p-4"><h2 className="font-bold text-foreground">{streetShoppingTips.title}</h2><ul className="mt-2 space-y-1.5">{streetShoppingTips.lines.map((line) => <li key={line}>· {line}</li>)}</ul><p className="mt-3 text-xs">{foodNote}</p></section>}
+      {step === 3 && <section className="rounded-xl border border-primary/30 bg-accent/60 p-4"><h2 className="font-bold text-foreground">{briefingTaxFree.title}</h2><p className="mt-2">{briefingTaxFree.body}</p><Button asChild variant="outline" className="mt-3 h-auto w-full whitespace-normal py-3"><a href={OFFICIAL_LINKS.japanTaxFree} target="_blank" rel="noopener noreferrer">일본정부관광국 안내 보기</a></Button></section>}
       {step === 4 && <Button asChild variant="outline" className="h-auto w-full whitespace-normal py-3"><a href={mapSearchUrl("喫煙所 難波")} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("map_open", { area: "난바" })}>구글맵에서 근처 흡연소 찾기</a></Button>}
       {step === 4 && <Button asChild variant="outline" className="h-auto w-full whitespace-normal py-3"><Link to="/city/$id" params={{ id: "osaka" }} hash="smoking">동네별 흡연소 보기</Link></Button>}
     </div>}
@@ -77,9 +77,9 @@ function CoreStep({ step }: { step: number }) {
 function AreaGroup({ area, places, defaultOpen }: { area: string; places: Place[]; defaultOpen: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   if (!places.length) return null;
-  return <section className="border-b border-border pb-3">
-    <Button variant="ghost" aria-expanded={open} onClick={() => setOpen((value) => !value)} className="h-auto w-full justify-between px-0 py-2 text-lg font-bold hover:bg-transparent">{area} · {places.length}곳<ChevronDown className={open ? "rotate-180" : ""} /></Button>
-    {open && <div className="mt-2 space-y-3">{places.map((place) => <PlaceCard key={place.id} place={place} />)}</div>}
+  return <section className="border-b border-border">
+    <Button variant="ghost" aria-expanded={open} onClick={() => setOpen((value) => !value)} className="h-auto min-h-14 w-full justify-between rounded-none px-0 py-3 text-heading hover:bg-transparent hover:text-foreground"><span>{area} <span className="ml-1 text-sm font-bold tabular-nums text-muted-foreground">{places.length}</span></span><ChevronDown className={`text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} /></Button>
+    {open && <div className="rows border-t border-border">{places.map((place) => <PlaceCard key={place.id} place={place} />)}</div>}
   </section>;
 }
 
@@ -114,7 +114,7 @@ function BriefingPage() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [id, resume]);
-  if (id !== "osaka") return <div className="px-5 pt-8"><Button asChild variant="ghost" size="icon"><Link to="/" aria-label="닫기"><X /></Link></Button><h1 className="mt-8 text-2xl font-bold">도쿄 브리핑은 준비 중이에요</h1><Button asChild className="mt-6 h-12 w-full rounded-2xl"><Link to="/city/$id" params={{ id: "tokyo" }}>도시 페이지 보기</Link></Button></div>;
+  if (id !== "osaka") return <div className="px-5 pt-8"><Button asChild variant="ghost" size="icon"><Link to="/" aria-label="닫기"><X /></Link></Button><h1 className="mt-8 text-display">도쿄 브리핑은 준비 중이에요</h1><Button asChild className="mt-6 h-12 w-full"><Link to="/city/$id" params={{ id: "tokyo" }}>도시 페이지 보기</Link></Button></div>;
   if (!city) return null;
   return <div className="flex h-dvh flex-col">
     <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-4">
@@ -131,23 +131,23 @@ function BriefingPage() {
     }} onPointerCancel={() => { pointer.current = null; }}>
       <p className="mb-3 text-sm font-semibold text-primary">{step + 1} / 6 · {osakaBriefingSteps[step]}</p>
       {resume !== null && <aside className="mb-5 border-y border-border py-4"><p className="text-sm font-semibold">이어서 볼까요? ({resume + 1}/6단계)</p><div className="mt-3 flex gap-2"><Button onClick={() => { setStep(resume); setResume(null); }}>이어보기</Button><Button variant="outline" onClick={() => { setStep(0); setResume(null); }}>처음부터</Button></div></aside>}
-      {step === 0 && <><h1 className="text-2xl font-bold">오사카는 이렇게 생겼어요</h1><OsakaDiagram /></>}
-      {step === 1 && <><h1 className="text-2xl font-bold">동네마다 이런 곳이에요</h1><div className="mt-6 space-y-4">{osakaBriefingAreas.map((area) => <article key={area.area} className="rounded-3xl border border-border bg-card p-5 shadow-soft">
-        <h2 className="text-lg font-bold">{area.area}</h2><p className="mt-1 text-sm text-muted-foreground">{area.character}</p>
+      {step === 0 && <><h1 className="text-display">오사카는 이렇게 생겼어요</h1><OsakaDiagram /></>}
+      {step === 1 && <><h1 className="text-display">동네마다 이런 곳이에요</h1><div className="mt-6 space-y-4">{osakaBriefingAreas.map((area) => <article key={area.area} className="card p-5">
+        <h2 className="text-heading">{area.area}</h2><p className="mt-1 text-sm text-muted-foreground">{area.character}</p>
         <p className="mt-4 text-xs font-semibold text-primary">이런 날 가면 좋아요</p><p className="mt-1 text-sm">{area.goodDay}</p>
         <ul className="mt-3 space-y-1 text-sm">{area.placeIds.map((placeId) => { const place = placeById(placeId); return place ? <li key={placeId}>· {place.name}</li> : null; })}</ul>
         <p className="mt-3 text-xs text-muted-foreground">노선도 위치 · {area.position}</p>
         {area.editorNote.trim() && <aside className="mt-4 border-l-2 border-primary bg-primary/5 p-3"><p className="text-xs font-bold text-primary">제이워크 한마디</p><p className="mt-1 text-sm">{area.editorNote}</p></aside>}
       </article>)}</div></>}
       {step >= 2 && step <= 4 && <CoreStep key={step} step={step} />}
-      {step === 5 && <><CourseRow className="-mx-5 mb-8" /><h1 className="text-2xl font-bold leading-snug">가고 싶은 곳에 하트를 눌러보세요</h1><p className="mt-3 rounded-2xl bg-muted p-3 text-xs text-muted-foreground">{foodNote}</p><div className="mt-6 space-y-3">{OSAKA_AREA_ORDER.map((area, index) => <AreaGroup key={area} area={area} places={city.places.filter((place) => place.area === area)} defaultOpen={index === 0} />)}</div></>}
+      {step === 5 && <><CourseRow className="-mx-5 mb-8" /><h1 className="text-display">가고 싶은 곳에 하트를 눌러보세요</h1><p className="mt-3 border-l-2 border-primary pl-3 text-xs leading-relaxed text-muted-foreground">{foodNote}</p><div className="mt-6 space-y-3">{OSAKA_AREA_ORDER.map((area, index) => <AreaGroup key={area} area={area} places={city.places.filter((place) => place.area === area)} defaultOpen={index === 0} />)}</div></>}
     </div>
     <footer className="shrink-0 border-t border-border bg-background px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
       <p className="mb-2 text-center text-[10px] text-muted-foreground">정보 기준: 2026년 11월 · 현지 사정에 따라 바뀔 수 있어요</p>
       {step === 2 && (LINKS.rapit || LINKS.esim) && <p className="mb-2 text-center text-[10px] text-muted-foreground">일부 링크는 제휴 링크이며 제이워크가 수수료를 받을 수 있어요. 가격은 달라지지 않아요.</p>}
       {step === 5 && <p aria-live="polite" className="mb-2 text-center text-sm font-semibold">{saved.length}곳 선택됨</p>}
-      <div className="flex gap-3"><Button variant="outline" disabled={step === 0} onClick={() => changeStep(-1)} className="h-12 rounded-2xl"><ArrowLeft />이전</Button>
-      {step === 5 ? saved.length ? <Button asChild className="h-12 flex-1 rounded-2xl"><Link to="/itinerary">일정 만들기<ArrowRight /></Link></Button> : <Button disabled className="h-12 flex-1 rounded-2xl">일정 만들기<ArrowRight /></Button> : <Button onClick={() => changeStep(1)} className="h-12 flex-1 rounded-2xl">다음<ArrowRight /></Button>}</div>
+      <div className="flex gap-3"><Button variant="outline" disabled={step === 0} onClick={() => changeStep(-1)} className="h-12"><ArrowLeft />이전</Button>
+      {step === 5 ? saved.length ? <Button asChild className="h-12 flex-1"><Link to="/itinerary">일정 만들기</Link></Button> : <Button disabled className="h-12 flex-1">일정 만들기</Button> : <Button onClick={() => changeStep(1)} className="h-12 flex-1">다음</Button>}</div>
     </footer>
   </div>;
 }

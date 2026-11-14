@@ -1,18 +1,29 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ChevronRight } from "lucide-react";
 import type { StayArea } from "@/data/osakaStay";
 
+const priceLabel = { 1: "저렴한 편", 2: "보통", 3: "비싼 편" } as const;
+
+/** A stay area set like a station sign: Korean name large, Japanese under it, then the one-line verdict. */
 export function StayAreaCard({ area, shared = false, reasons = [] }: { area: StayArea; shared?: boolean; reasons?: string[] }) {
-  return <article className="rounded-3xl border border-border bg-card p-5 shadow-soft">
-    {shared && <p className="mb-3 text-sm font-bold text-primary">두 가지 다 만족</p>}
-    <Button asChild variant="ghost" className="h-auto w-full justify-between whitespace-normal p-0 text-left hover:bg-transparent">
-      <Link to="/stay/$id" params={{ id: area.id }}><span><span className="block text-lg font-bold">{area.name}</span><span className="mt-1 block text-xs font-normal text-muted-foreground" lang="ja">{area.nameJa}</span></span><ArrowUpRight /></Link>
-    </Button>
-    <div className="mt-3 flex items-center justify-between"><span className={area.tier === "비추천" ? "rounded-lg bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive" : "rounded-lg bg-primary/10 px-2 py-1 text-xs font-semibold text-primary"}>{area.tier}</span><span aria-label={`상대적인 숙소 가격대 ${area.priceTier}단계`}>{"💰".repeat(area.priceTier)}</span></div>
-    {area.priceNote && <p className="mt-2 text-right text-xs text-muted-foreground">{area.priceNote}</p>}
-    <p className="mt-3 text-sm leading-relaxed">{area.oneLiner}</p>
-    {reasons.map((reason) => <p key={reason} className="mt-4 border-t border-border pt-3 text-sm leading-relaxed text-muted-foreground">{reason}</p>)}
-    <Button asChild variant="link" className="mt-2 h-11 px-0"><Link to="/stay/$id" params={{ id: area.id }}>동네 자세히 보기<ArrowUpRight /></Link></Button>
+  const avoid = area.tier === "비추천";
+  return <article className="py-5">
+    <Link to="/stay/$id" params={{ id: area.id }} className="group -mx-2 block rounded-md px-2 py-1">
+      <div className="flex items-start gap-3">
+        <span aria-hidden="true" className={`mt-1.5 h-9 w-1 shrink-0 rounded-full ${avoid ? "bg-destructive/70" : "bg-primary"}`} />
+        <div className="min-w-0 flex-1">
+          <p className="text-[0.6875rem] font-bold text-muted-foreground">{shared ? "두 가지 다 맞는 동네" : area.tier}</p>
+          <h3 className="mt-0.5 text-[1.375rem] font-extrabold leading-tight tracking-[-0.04em]">{area.name}</h3>
+          <p className="text-ja mt-0.5" lang="ja">{area.nameJa}</p>
+        </div>
+        <span className="mt-1 flex shrink-0 items-center gap-0.5 text-xs font-semibold text-muted-foreground">
+          <span>숙박비 {priceLabel[area.priceTier]}</span>
+          <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+        </span>
+      </div>
+      <p className="mt-3 pl-4 text-sm leading-relaxed text-foreground/85">{area.oneLiner}</p>
+      {area.priceNote && <p className="mt-1 pl-4 text-xs text-muted-foreground">{area.priceNote}</p>}
+    </Link>
+    {reasons.map((reason) => <p key={reason} className="ml-4 mt-3 border-l-2 border-primary/50 pl-3 text-sm leading-relaxed text-muted-foreground">{reason}</p>)}
   </article>;
 }

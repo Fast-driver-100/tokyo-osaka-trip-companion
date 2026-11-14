@@ -21,3 +21,6 @@ export function isReturningVisitor() {
     || readStorage("briefing-step", 0, (value): value is number => typeof value === "number") > 0
     || readStorage("itinerary", null, (value): value is object => typeof value === "object" && value !== null) !== null;
 }
+
+/** Travel-style label without its leading emoji; the data keeps the supplied label verbatim. */
+export const plainLabel = (label: string) => label.replace(/^[^\p{L}\p{N}]+/u, "").trim();
