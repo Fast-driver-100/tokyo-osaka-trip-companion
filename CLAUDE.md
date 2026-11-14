@@ -1,0 +1,103 @@
+# 제이워크 (J-Walk)
+
+공항에서 10분 만에 오사카(일부 도쿄) 여행의 큰 틀을 잡게 해 주는 모바일 우선 웹앱.
+Lovable로 생성·연동된 TanStack Start(React 19 + Vite 8) 프로젝트. 백엔드/DB 없음 — 모든 콘텐츠는 `src/data/`의 타입 상수, 사용자 상태는 `localStorage`.
+
+@AGENTS.md
+
+> AGENTS.md의 Lovable 규칙(푸시된 히스토리 재작성 금지, 생성 파일 수정 금지 등)과 프로젝트 결정 사항을 반드시 따를 것.
+
+## 명령어
+
+Node 22 (nvm). `npm install`은 npm 10의 peer 해석 버그(`reading 'edgesOut'`) 때문에 `--legacy-peer-deps`가 필요하다.
+
+```
+npm run dev      # http://localhost:8080
+npm run build    # nitro → .output/ (Cloudflare worker)
+npm test         # vitest (jsdom)
+npm run lint
+```
+
+- `--legacy-peer-deps`는 peer를 자동 설치하지 않으므로, RTL의 peer인 `@testing-library/dom`을 devDependencies에 명시해 두었다.
+- 패키지 매니저 원본은 bun(`bun.lock`). npm은 로컬 실행용.
+
+## 디렉터리
+
+```
+src/
+  routes/            파일 기반 라우팅 (routeTree.gen.ts는 자동 생성 — 수정 금지)
+  components/        앱 컴포넌트 (AppShell, PlaceCard, CourseRow, StayAreaCard, Phrasebook …)
+  components/ui/     shadcn/ui 원본 — 직접 수정 지양
+  context/           SavedContext.tsx(Provider+hook) / saved-context.ts(context 객체만; Fast Refresh용 분리)
+  data/              하드코딩 콘텐츠 (아래 "데이터")
+  lib/               순수 로직: itinerary.ts, itinerary-state.ts, stay.ts, storage.ts, track.ts
+  hooks/             use-apply-course, use-mobile
+  config/            links.ts(외부 링크·GA_ID·공식 링크), stay-links.ts(숙소 제휴 링크)
+  test/              vitest — phase별 규칙 테스트
+  router.tsx, start.ts, server.ts   TanStack Start 엔트리 (Lovable 템플릿)
+```
+
+## 라우팅
+
+`__root.tsx` → `QueryClientProvider > SavedProvider > AppShell > <Outlet/>`. 각 라우트는 자체 `head()`로 메타를 선언한다.
+AppShell은 상단 헤더 + 하단 5탭(숙소 · 홈 · 여행 · 저장 · 일정)을 그리며, `/briefing/*`에서는 둘 다 숨긴다.
+
+| URL | 파일 | 내용 |
+| --- | --- | --- |
+| `/` | `index.tsx` | 홈. 첫 방문자(`isReturningVisitor()` false)는 `/stay`로 replace 이동 |
+| `/stay` | `stay.index.tsx` | 여행 스타일 선택 → 숙소 동네 추천 (`lib/stay.ts`) + 팁 |
+| `/stay/areas` | `stay.areas.tsx` | 오사카 숙소 동네 전체를 tier별로 |
+| `/stay/$id` | `stay.$id.tsx` | 숙소 동네 상세 (loader에서 `AREAS` 조회, 없으면 notFound) |
+| `/destinations` | `destinations.tsx` | 도시 목록 (`cityList`, 준비 중 도시 포함) |
+| `/city/$id` | `city.$id.tsx` | 도시 가이드: 숙소/가볼 곳/먹을 곳/쇼핑/알아두기/흡연 섹션 |
+| `/briefing/$id` | `briefing.$id.tsx` | 6단계 공항 브리핑. 실제로는 `osaka`만 지원 |
+| `/saved` | `saved.tsx` | 하트한 장소 목록 |
+| `/itinerary` | `itinerary.tsx` | 저장 장소 → 자동 일정 생성·편집·복사 |
+| `/shopping/list` | `shopping/list.tsx` | 쇼핑 체크리스트 (자체 storage 키) |
+| `/shopping/must-know` | `shopping/must-know.tsx` | 쇼핑 전 알아둘 것 |
+| `/profile` | `profile.tsx` | `beforeLoad`에서 `/`로 redirect (숨김) |
+
+## 데이터
+
+### `data/cities.ts` — 도시·장소의 단일 원천
+- `City { id, name, tagline, flightTime, areas, stayAreas, places, goodToKnow, smokingTips, smokingSpots? }`
+- `Place { id, city, area, name, category, stayMin, timeSlot, tags, note, mapQuery, mealKind?, fullDay?, closedDay?, storeType?, nameJa?, sourceType? }`
+  - `category`: sight | food | shop | night | experience / `timeSlot`: morning | afternoon | evening | night | any
+- 오사카 `places` = 기본 장소 + `OSAKA_FOOD` + `OSAKA_SHOPS` + `OSAKA_SHOPPING_SPOTS`(osakaShopping.ts에서 import)
+- **주의:** 파일 하단 루프가 import 시점에 `place.mealKind`, `stayMin`, `fullDay`를 ID 집합·이름 매칭으로 **변경(mutate)** 한다. 리터럴에 적힌 `stayMin`이 실제 값이 아닐 수 있다.
+- 그 외: `cityList`, `getCity`, `areaOrder`/`OSAKA_AREA_ORDER`(일정 정렬 순서), 브리핑 콘텐츠(`osakaBriefing*`), `sampleOsakaPlaceIds`(저장 0개일 때 일정 기본값), `STAY_STYLES`
+
+### 기타 데이터
+- `osakaStay.ts` — `/stay/*` 전용 숙소 동네(`AREAS`, 자체 `StayArea` 타입), `TRAVEL_STYLES`, `STYLE_MATCH`, 팁(`TOP5`, `BETWEEN_SPOTS`, `MISTAKES`). 제공받은 원문 그대로 유지.
+- `osakaShopping.ts` — 쇼핑 카테고리/아이템, `MUST_KNOW`, `SourceType`(출처 배지), 그리고 일정에 들어가는 쇼핑 스팟 `Place[]`.
+- `courses.ts` — 추천 코스. `refs`는 `{id}` 또는 `{name}`으로 기존 오사카 장소를 참조하며, 매칭 실패는 건너뛴다(새 장소를 만들지 않음).
+- `phrases.ts` — 일본어 회화.
+
+### localStorage (`lib/storage.ts`, 모든 키에 `jwalk:` 접두사)
+읽기는 반드시 hydration 후 `useEffect`에서, 검증 함수와 함께 `readStorage`로.
+
+| 키 | 값 | 사용처 |
+| --- | --- | --- |
+| `saved` | `string[]` 장소 ID | SavedContext |
+| `itinerary` | `ItineraryState` (`lib/itinerary-state.ts`) | itinerary.tsx, use-apply-course |
+| `briefing-step` | `0–5` | briefing |
+| `stay-intro-seen` | `boolean` | index, stay.index, `isReturningVisitor` |
+| `home-hint-dismissed` | `boolean` | HomeScreenHint |
+| 쇼핑 체크리스트 키 | `{ picked, bought }` | shopping/list.tsx |
+
+`ItineraryState`는 장소 객체가 아니라 **ID만** 저장한다(`itinerary: {city, placeIds}[]`, `savedSnapshot`, `stayOverrides`, `daysTouched`). 화면에서는 `hydrateDays()`로 `Place`를 복원한다.
+
+## 일정 생성 규칙 (`lib/itinerary.ts`)
+- 기본 일수 `ceil(장소 수/4)`, 1–5일. 도시별 → `areaOrder` 순으로 정렬, `fullDay`(USJ)는 하루 단독.
+- 하루 부하 = 체류 합 + (n−1)×25분 이동, 600분 초과 시 날짜를 쪼갠다. 식사는 12시/18시 이후로 밀린다.
+- 순수 함수이므로 규칙 변경 시 `src/test/itinerary.test.ts`, `phase5.test.ts`도 함께 갱신할 것.
+
+## 작업 규칙
+- 콘텐츠 추가는 `src/data/`에, 로직은 `src/lib/`의 순수 함수로 — 컴포넌트에 데이터 하드코딩 금지.
+- 외부 URL은 `src/config/`에만. 빈 문자열 링크는 `ConfiguredLink`가 버튼을 숨긴다.
+- 페이지 제목은 각 라우트의 `head()` 하나로만 관리한다. `document.title`을 직접 바꾸지 말 것. 없는 경로(404)는 루트 기본 제목 "제이워크 (J-Walk)"가 나온다.
+- UI 문구는 한국어, 해요체.
+
+## 알려진 구조적 개선 과제
+1. 숙소 모델 이중화: `cities.ts`의 `StayArea`/`STAY_STYLES`(/city 숙소 섹션)와 `osakaStay.ts`의 `StayArea`/`TRAVEL_STYLES`(/stay)가 같은 이름의 다른 타입. 링크(`LINKS.agoda` vs `AFFILIATE_LINKS`)와 지도 URL 헬퍼(`mapSearchUrl` vs `stayMapUrl`)도 중복.
+2. 장소 데이터 import 시점 변형 + 장소 인덱스 부재: `cities.flatMap(c => c.places)`와 `find`가 여러 파일에 반복된다.

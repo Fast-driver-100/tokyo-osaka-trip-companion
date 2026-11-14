@@ -17,7 +17,6 @@ import { AppShell } from "../components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { initializeAnalytics } from "@/lib/track";
-import { usePageTitle } from "@/hooks/use-page-title";
 
 function NotFoundComponent() {
   return (
@@ -122,7 +121,6 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  usePageTitle();
   useEffect(() => { initializeAnalytics(); }, []);
 
   return (
