@@ -1,8 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Plane, ArrowRight, Check, X, MapPin, Info, Cigarette, TrainFront, Banknote, Store, HandHeart, Trash2, Receipt } from "lucide-react";
-import { areaOrder, foodNote, getCity, STAY_STYLES, streetShoppingTips, type Category } from "@/data/cities";
-import { mapSearchUrl } from "@/lib/itinerary";
+import { areaOrder, foodNote, getCity, TOKYO_STAY_STYLES, streetShoppingTips, type Category } from "@/data/cities";
+import { TRAVEL_STYLES, type TravelStyleId } from "@/data/osakaStay";
+import { mapSearchUrl } from "@/lib/maps";
+import { recommendStay, toggleStayStyle } from "@/lib/stay";
+import { StayAreaCard } from "@/components/StayAreaCard";
 import { useEffect } from "react";
 import { CityVisual } from "@/components/CityCard";
 import { PlaceCard } from "@/components/PlaceCard";
@@ -41,6 +44,42 @@ const sections = [
 
 const knowIcons: Record<string, typeof Info> = { transit: TrainFront, cash: Banknote, conv: Store, manner: HandHeart, trash: Trash2, taxfree: Receipt };
 
+/** Osaka stay picker backed by osakaStay.ts — the same data and rules as /stay. */
+function OsakaStaySection() {
+  const [selected, setSelected] = useState<TravelStyleId[]>([]);
+  return (
+    <section id="stay" className="scroll-mt-32">
+      <h2 className="text-xl font-bold">숙소는 어디가 좋을까요?</h2>
+      <p className="mt-1 text-sm text-muted-foreground">여행 스타일을 최대 2개까지 골라보세요.</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {TRAVEL_STYLES.map((style) => {
+          const on = selected.includes(style.id);
+          return (
+            <button
+              key={style.id}
+              aria-pressed={on}
+              disabled={selected.length === 2 && !on}
+              onClick={() => setSelected((current) => toggleStayStyle(current, style.id))}
+              className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition disabled:opacity-40 ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}
+            >
+              {style.label}
+            </button>
+          );
+        })}
+      </div>
+      <div className="mt-4 space-y-3">
+        {selected.length === 0
+          ? <p className="rounded-3xl bg-muted p-5 text-center text-sm text-muted-foreground">스타일을 고르면 맞는 동네를 추천해 드려요.</p>
+          : recommendStay(selected).map(({ area, shared, reasons }) => area && <StayAreaCard key={area.id} area={area} shared={shared} reasons={reasons} />)}
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <Button asChild variant="outline" className="h-11 rounded-2xl"><Link to="/stay">숙소 위치 가이드<ArrowRight /></Link></Button>
+        <Button asChild variant="outline" className="h-11 rounded-2xl"><Link to="/stay/areas">전체 동네 보기<ArrowRight /></Link></Button>
+      </div>
+    </section>
+  );
+}
+
 function CityPage() {
   const { id } = Route.useParams();
   const city = getCity(id);
@@ -48,7 +87,7 @@ function CityPage() {
 
   const recs = useMemo(() => {
     if (!city || !styles.length) return [];
-    return city.stayAreas
+    return (city.stayAreas ?? [])
       .map((s) => ({ s, n: s.keywords.filter((k) => styles.includes(k)).length }))
       .filter((x) => x.n > 0)
       .sort((a, b) => b.n - a.n)
@@ -101,11 +140,11 @@ function CityPage() {
       </div>
 
       <div className="space-y-12 px-5 pt-6">
-        <section id="stay" className="scroll-mt-32">
+        {city.id === "osaka" ? <OsakaStaySection /> : city.stayAreas && <section id="stay" className="scroll-mt-32">
           <h2 className="text-xl font-bold">숙소는 어디가 좋을까요?</h2>
           <p className="mt-1 text-sm text-muted-foreground">여행 스타일을 골라보세요. 여러 개 선택할 수 있어요.</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            {STAY_STYLES.map((st) => {
+            {TOKYO_STAY_STYLES.map((st) => {
               const on = styles.includes(st);
               return (
                 <button
@@ -136,7 +175,7 @@ function CityPage() {
               </div>
             ))}
           </div>
-        </section>
+        </section>}
 
         {([
           ["sight", "가볼 곳", ["sight", "experience", "night"]],

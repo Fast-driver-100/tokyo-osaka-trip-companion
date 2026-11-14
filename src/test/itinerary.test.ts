@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { briefingRemainingMinutes, cities, sampleOsakaPlaceIds, type Place } from "@/data/cities";
-import { buildItinerary, dayRouteUrl, dayTimeline, looseBlock, mapSearchUrl } from "@/lib/itinerary";
+import { buildItinerary, dayRouteUrl, dayTimeline, looseBlock } from "@/lib/itinerary";
+import { mapSearchUrl } from "@/lib/maps";
 
 const osaka = cities.find((city) => city.id === "osaka");
 const places = osaka?.places ?? [];

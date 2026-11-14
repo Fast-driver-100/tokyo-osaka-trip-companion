@@ -21,5 +21,3 @@ export function isReturningVisitor() {
     || readStorage("briefing-step", 0, (value): value is number => typeof value === "number") > 0
     || readStorage("itinerary", null, (value): value is object => typeof value === "object" && value !== null) !== null;
 }
-
-export const stayMapUrl = (query: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;

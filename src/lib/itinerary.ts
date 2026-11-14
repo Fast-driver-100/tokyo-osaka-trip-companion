@@ -1,4 +1,5 @@
 import { areaOrder, type Place, type TimeSlot } from "@/data/cities";
+import { mapSearchUrl } from "@/lib/maps";
 
 export interface ItineraryDay { city: string; places: Place[] }
 export const TRAVEL_MINUTES = 25;
@@ -91,10 +92,6 @@ export function mealBlocks(places: Place[]): ("오전" | "오후" | "저녁")[] 
 export function dayIsBusy(places: Place[], style: "timed" | "loose", start: string) {
   if (places.some((place) => place.fullDay)) return false;
   return dayLoad(places) > 600 || (style === "timed" && (dayTimeline(places, start).at(-1)?.endMinutes ?? 0) > 22 * 60);
-}
-
-export function mapSearchUrl(query: string): string {
-  return `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query })}`;
 }
 
 export function dayRouteUrl(places: Place[]): string {

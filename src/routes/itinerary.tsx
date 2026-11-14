@@ -4,7 +4,8 @@ import { MapPin, Minus, Plus, ArrowUp, ArrowDown, Trash2, Copy, RotateCcw, Route
 import { Button } from "@/components/ui/button";
 import { useSaved } from "@/context/SavedContext";
 import { getCity, type Place } from "@/data/cities";
-import { buildItinerary, editItinerary, itineraryText, dayRouteUrl, dayTimeline, mealBlocks, mapSearchUrl, dayIsBusy } from "@/lib/itinerary";
+import { buildItinerary, editItinerary, itineraryText, dayRouteUrl, dayTimeline, mealBlocks, dayIsBusy } from "@/lib/itinerary";
+import { mapSearchUrl } from "@/lib/maps";
 
 import { changeStay, hydrateDays, makeItineraryState, savedChanged, validItineraryState } from "@/lib/itinerary-state";
 import { readStorage, writeStorage } from "@/lib/storage";

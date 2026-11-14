@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { AREAS, BETWEEN_SPOTS, MISTAKES, STYLE_MATCH, TOP5, TRAVEL_STYLES } from "@/data/osakaStay";
-import { isReturningVisitor, recommendStay, stayMapUrl, toggleStayStyle } from "@/lib/stay";
+import { isReturningVisitor, recommendStay, toggleStayStyle } from "@/lib/stay";
+import { mapSearchUrl } from "@/lib/maps";
 import { writeStorage } from "@/lib/storage";
 
 describe("Accommodation selection rules", () => {
@@ -43,6 +44,9 @@ describe("Accommodation selection rules", () => {
     expect(isReturningVisitor()).toBe(true);
   });
   it("encodes the supplied map query in a Google Maps search", () => {
-    expect(stayMapUrl("Nankai Namba Station Dotonbori")).toBe("https://www.google.com/maps/search/?api=1&query=Nankai%20Namba%20Station%20Dotonbori");
+    const url = new URL(mapSearchUrl("Nankai Namba Station Dotonbori"));
+    expect(`${url.origin}${url.pathname}`).toBe("https://www.google.com/maps/search/");
+    expect(url.searchParams.get("api")).toBe("1");
+    expect(url.searchParams.get("query")).toBe("Nankai Namba Station Dotonbori");
   });
 });

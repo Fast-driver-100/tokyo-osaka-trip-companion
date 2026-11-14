@@ -31,7 +31,8 @@ export interface SmokingSpot {
   hours: string;
 }
 
-export interface StayArea {
+/** Tokyo-only stay hints. Osaka stay content lives in osakaStay.ts. */
+export interface TokyoStayArea {
   area: string;
   vibe: string;
   pros: string[];
@@ -51,14 +52,15 @@ export interface City {
   tagline: string;
   flightTime: string;
   areas: string[];
-  stayAreas: StayArea[];
+  /** Tokyo only; Osaka uses osakaStay.ts via the /stay screens. */
+  stayAreas?: TokyoStayArea[];
   places: Place[];
   goodToKnow: GoodToKnow[];
   smokingTips: string[];
   smokingSpots?: SmokingSpot[];
 }
 
-export const STAY_STYLES = ["첫 여행", "관광 위주", "쇼핑 위주", "맛집 위주", "밤 문화", "이동 최소화"];
+export const TOKYO_STAY_STYLES = ["첫 여행", "관광 위주", "쇼핑 위주", "맛집 위주", "밤 문화", "이동 최소화"];
 
 const TAX_FREE =
   "면세 (2026.11 제도 변경): 2026년 11월 1일부터 일본 면세는 '환급 방식'이에요. 매장에서는 세금 포함 가격으로 결제하고, 출국할 때 세관의 반출 확인을 받은 뒤 소비세 상당액을 돌려받아요. 환급 방법과 수수료, 구매 금액 조건은 매장마다 다를 수 있으니 계산대에서 꼭 확인하세요.";
@@ -183,12 +185,6 @@ export const cities: City[] = [
     tagline: "먹다 지칠 때까지, 유쾌한 맛의 도시",
     flightTime: "인천에서 약 1시간 40분",
     areas: ["우메다", "신사이바시·미나미호리에", "난바·도톤보리", "신세카이·텐노지", "오사카성", "유니버설시티"],
-    stayAreas: [
-      { area: "난바·도톤보리", vibe: "먹거리와 네온사인이 가득한 오사카의 심장", pros: ["맛집이 걸어서 닿는 거리", "공항 직행 열차"], cons: ["밤늦게까지 시끄러울 수 있음"], keywords: ["첫 여행", "맛집 위주", "밤 문화", "쇼핑 위주"] },
-      { area: "우메다", vibe: "교통이 편한 세련된 도심", pros: ["교토·고베 등 근교 이동이 편함", "대형 쇼핑몰"], cons: ["역 지하가 복잡함"], keywords: ["이동 최소화", "쇼핑 위주", "첫 여행"] },
-      { area: "신세카이·텐노지", vibe: "레트로한 서민 정취", pros: ["관광 명소와 가까움", "로컬 분위기"], cons: ["밤엔 다소 한산함"], keywords: ["관광 위주", "맛집 위주"] },
-      { area: "유니버설시티", vibe: "테마파크 바로 앞", pros: ["유니버설 스튜디오 접근 최고"], cons: ["시내 관광은 이동 필요"], keywords: ["관광 위주"] },
-    ],
     places: [
       { id: "os-castle", city: "osaka", area: "오사카성", name: "오사카성", category: "sight", stayMin: 90, tags: ["성", "공원"], timeSlot: "morning", note: "넓은 공원과 함께 둘러보는 오사카의 대표 명소.", mapQuery: "大阪城 Osaka Castle" },
       { id: "os-dotonbori", city: "osaka", area: "난바·도톤보리", name: "도톤보리", category: "sight", stayMin: 60, tags: ["네온", "운하"], timeSlot: "evening", note: "화려한 간판과 운하, 오사카 하면 떠오르는 그 풍경.", mapQuery: "道頓堀 Dotonbori" },

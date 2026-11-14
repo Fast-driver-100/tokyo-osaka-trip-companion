@@ -7,7 +7,7 @@ import { useSaved } from "@/context/SavedContext";
 import { CourseRow } from "@/components/CourseRow";
 import { briefingRemainingMinutes, briefingTaxFree, foodNote, getCity, streetShoppingTips, OSAKA_AREA_ORDER, osakaBriefingAreas, placeById, osakaBriefingCore, osakaBriefingSteps } from "@/data/cities";
 import type { Place } from "@/data/cities";
-import { mapSearchUrl } from "@/lib/itinerary";
+import { mapSearchUrl } from "@/lib/maps";
 import { readStorage, writeStorage } from "@/lib/storage";
 import { trackEvent } from "@/lib/track";
 import { LINKS, OFFICIAL_LINKS } from "@/config/links";

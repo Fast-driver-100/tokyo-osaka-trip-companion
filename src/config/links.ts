@@ -2,8 +2,9 @@ export const LINKS = {
   rapit: "",
   esim: "",
   transportCard: "",
-  agoda: "",
-  myrealtrip: "",
+  // TODO: Replace with real affiliate links. Empty strings hide the buttons.
+  agoda: "https://www.agoda.com/",
+  myrealtrip: "https://www.myrealtrip.com/",
   waitlistForm: "",
   instagram: "",
 };
