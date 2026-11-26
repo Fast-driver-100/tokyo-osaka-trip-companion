@@ -1,7 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { Home, Plane, Heart, CalendarDays, BedDouble } from "lucide-react";
 import type { ReactNode } from "react";
-import logo from "@/assets/jwalk_logo.asset.json";
 import { useSaved } from "@/context/SavedContext";
 
 const tabs = [
@@ -21,7 +20,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {!briefing && <header className="sticky top-0 z-30 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
           <div className="flex h-14 items-center justify-between border-b border-foreground/10 px-5">
             <Link to="/" className="-mx-1 flex min-h-11 items-center gap-2 rounded-md px-1">
-              <img src={logo.url} alt="" className="h-6 w-6 rounded-md" />
+              <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" className="h-6 w-6 rounded-md" />
               <span className="text-base font-extrabold tracking-[-0.04em]">제이워크</span>
               <span className="text-xs font-semibold text-muted-foreground">J-Walk</span>
             </Link>

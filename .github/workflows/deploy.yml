@@ -1,0 +1,50 @@
+# Every push: type check and tests. Pushes to main also publish to GitHub Pages:
+# https://fast-driver-100.github.io/tokyo-osaka-trip-companion/
+name: Deploy to GitHub Pages
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Type check
+        run: bunx tsc --noEmit
+      - name: Tests
+        run: bunx vitest run
+      - name: Build static site
+        run: bun run build
+        env:
+          STATIC_BUILD: "1"
+          BASE_PATH: /${{ github.event.repository.name }}/
+      # GitHub Pages serves 404.html for unknown paths, so deep links open the app too.
+      - run: cp dist/client/index.html dist/client/404.html && touch dist/client/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/client
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
