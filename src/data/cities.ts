@@ -108,15 +108,15 @@ const OSAKA_FOOD = food([
   ["umeda-hanadako", "우메다", "하나다코", "はなだこ 新梅田食道街 Hanadako Umeda", 20, "snack", "any", undefined, [], "파가 듬뿍 올라간 네기마요 타코야키로 유명해요. 줄이 길어도 회전이 빠른 편이에요."],
   ["umeda-ikayaki", "우메다", "한신 이카야키", "阪神名物 いか焼き 阪神百貨店梅田本店 スナックパーク", 20, "snack", "any", undefined, [], "오징어가 들어간 쫀득한 오사카식 간식이에요. 앉아서 먹으려면 한신백화점 지하 1층 스낵파크 점포로 가세요."],
   ["umeda-kiji", "우메다", "오코노미야키 키지 본점", "お好み焼 きじ 新梅田食道街 Okonomiyaki Kiji", 70, "full", "afternoon", "일요일", [], "오사카를 대표하는 오코노미야키 가게예요. 대기가 1시간 넘을 수 있고 1인 1메뉴가 원칙이에요. 좁은 계단을 올라가야 해서 캐리어는 먼저 맡기고 가세요."],
-  ["namba-mizuno", "난바·도톤보리", "미즈노", "お好み焼 美津の 道頓堀 Okonomiyaki Mizuno", 70, "full", "afternoon", undefined, [], "도톤보리의 오코노미야키 노포예요. 직원이 철판에서 직접 구워줘요. 늦은 시간에는 줄 서기가 마감될 수 있어요."],
-  ["namba-wanaka", "난바·도톤보리", "와나카 센니치마에 본점", "たこ焼道楽 わなか 千日前本店 Takoyaki Wanaka Sennichimae", 20, "snack", "any", undefined, ["현금 위주 (리뷰 기준)"], "겉은 바삭하고 속은 촉촉한 타코야키 전문점이에요. 카드가 안 될 수 있으니 현금을 준비하세요."],
+  ["namba-mizuno", "난바·도톤보리", "미즈노", "お好み焼 美津の 道頓堀 Okonomiyaki Mizuno", 70, "full", "afternoon", undefined, [], "도톤보리의 오코노미야키 노포예요. 직원이 철판에서 직접 구워줘요. 늦은 시간에는 줄 서기가 마감될 수 있고, 쉬는 날은 안내마다 달라서 가기 전에 확인하세요."],
+  ["namba-wanaka", "난바·도톤보리", "와나카 센니치마에 본점", "たこ焼道楽 わなか 千日前本店 Takoyaki Wanaka Sennichimae", 20, "snack", "any", undefined, ["카드 안 됨"], "겉은 바삭하고 속은 촉촉한 타코야키 전문점이에요. 카드를 받지 않으니 현금을 준비하세요. 앉아서 먹을 자리도 있어요."],
   ["namba-kinryu", "난바·도톤보리", "킨류라멘 도톤보리점", "金龍ラーメン 道頓堀店 Kinryu Ramen Dotonbori", 40, "light", "night", undefined, [], "24시간 영업하는 돈코츠 라멘집이에요. 자판기로 주문하고, 김치와 마늘 토핑을 무료로 더 넣을 수 있어요."],
-  ["shinsekai-yaekatsu", "신세카이·텐노지", "쿠시카츠 야에카츠", "新世界 串カツ 八重勝 Yaekatsu Shinsekai", 70, "full", "evening", "목요일", [], "신세카이에서 현지 손님이 많은 쿠시카츠 가게예요. 바로 튀겨서 내주는 꼬치를 맥주와 함께 즐기기 좋아요."],
+  ["shinsekai-yaekatsu", "신세카이·텐노지", "쿠시카츠 야에카츠", "新世界 串カツ 八重勝 Yaekatsu Shinsekai", 70, "full", "evening", "목요일·셋째 주 수요일", [], "신세카이에서 현지 손님이 많은 쿠시카츠 가게예요. 바로 튀겨서 내주는 꼬치를 맥주와 함께 즐기기 좋아요."],
   ["shinsekai-daruma", "신세카이·텐노지", "쿠시카츠 다루마 신세카이 총본점", "元祖串かつ だるま 新世界総本店 Kushikatsu Daruma Shinsekai", 70, "full", "evening", undefined, [], "쿠시카츠의 대표 가게예요. 카운터에서 1인으로도 편하게 먹을 수 있고, 줄이 길 수 있어요."],
-  ["tennoji-yamachan", "신세카이·텐노지", "아베노 타코야키 야마짱 본점", "あべのたこやき やまちゃん 本店 Takoyaki Yamachan Honten", 20, "snack", "evening", undefined, ["현금 위주 (리뷰 기준)"], "소스 없이도 감칠맛이 진하게 먹을 수 있는 타코야키예요. 앉을 자리가 없어서 서서 먹고, 리뷰 기준으로 현금 위주예요."],
+  ["tennoji-yamachan", "신세카이·텐노지", "아베노 타코야키 야마짱 본점", "あべのたこやき やまちゃん 本店 Takoyaki Yamachan Honten", 20, "snack", "evening", undefined, ["현금 위주 (리뷰 기준)"], "소스 없이 먹어도 감칠맛이 진한 타코야키예요. 본점은 포장만 되고, 앉아서 먹으려면 근처 2호점으로 가세요. 셋째 주 목요일에는 쉴 수 있어요."],
   ["castle-goodspoon", "오사카성", "굿 스푼 조테라스점", "good spoon JO-TERRACE OSAKA 大阪城公園", 70, "full", "afternoon", undefined, [], "오사카성 공원 바로 앞 조테라스 2층에 있는 식당이에요. QR 코드로 주문해요."],
-  ["castle-tokumasa", "오사카성", "도쿠마사 모리노미야점", "得正 森ノ宮店 Tokumasa Udon Morinomiya", 40, "light", "afternoon", "월요일", [], "카레 우동이 대표 메뉴예요. 점심 시간대만 영업하니 오사카성 가기 전에 들르세요."],
-  ["castle-friendship", "오사카성", "양식과 맥주 프렌드십", "洋食とビール フレンドシップ 森ノ宮 Friendship Morinomiya", 70, "full", "afternoon", undefined, ["현금 위주 (리뷰 기준)"], "오므라이스와 튀김 정식을 파는 경양식집이에요. 리뷰 기준으로 현금 위주이며, 점심과 저녁 사이에 쉬는 시간이 있어요."],
+  ["castle-tokumasa", "오사카성", "도쿠마사 모리노미야점", "得正 森ノ宮店 Tokumasa Udon Morinomiya", 40, "light", "afternoon", "월요일", ["현금만"], "카레 우동이 대표 메뉴예요. 현금만 받고 점심 시간대만 영업하니 오사카성 가기 전에 들르세요."],
+  ["castle-friendship", "오사카성", "양식과 맥주 프렌드십", "洋食とビール フレンドシップ 森ノ宮 Friendship Morinomiya", 70, "full", "afternoon", undefined, ["카드 안 됨"], "오므라이스와 튀김 정식을 파는 경양식집이에요. 카드를 받지 않으니 현금을 준비하세요. 점심과 저녁 사이에 쉬는 시간이 있어요."],
   ["usj-shakeshack", "유니버설시티", "쉐이크쉑 (더 파크 프론트 호텔)", "Shake Shack ザ パーク フロント ホテル アット ユニバーサル・スタジオ・ジャパン", 40, "light", "evening", undefined, [], "파크 밖에서 햄버거로 식사를 해결하기 좋아요. 키오스크에서 언어를 고를 수 있어요."],
   ["usj-fugetsu", "유니버설시티", "츠루하시 후게츠 시티워크점", "鶴橋風月 ユニバーサル・シティウォーク大阪店", 70, "full", "evening", undefined, [], "직원이 테이블 철판에서 구워주는 오코노미야키예요. 저녁에는 대기가 길 수 있어요."],
   ["usj-pomme", "유니버설시티", "폼노키 시티워크점", "ポムの樹 ユニバーサル・シティウォーク大阪店", 70, "full", "evening", undefined, [], "사이즈를 고를 수 있는 오므라이스 전문점이에요. 태블릿 주문 화면에서 영어를 선택할 수 있어요."],
@@ -144,7 +144,7 @@ type S = [string, string, string, "official" | "resale" | "street", string, numb
 const OSAKA_SHOPS: Place[] = ([
   ["horie-orange", HORIE, "오렌지 스트리트", "street", "立花通り オレンジストリート 南堀江 Orange Street Osaka", 120, "미나미호리에에 있는 패션 거리예요. 스트릿 브랜드 매장, 중고 편집숍, 카페가 모여 있어요."],
   ["horie-supreme", HORIE, "슈프림 오사카", "official", "Supreme Osaka 南堀江1-9-8", 40, "오렌지 스트리트 일대에 있는 슈프림 공식 매장이에요. 매장 안 촬영이 제한될 수 있어요."],
-  ["horie-bape", HORIE, "베이프 스토어 오사카", "official", "BAPE STORE OSAKA 南堀江1-19-2", 40, "미나미호리에에 있는 베이프 공식 매장이에요. 세컨드 라인 AAPE 매장도 가까이에 있어요."],
+  ["horie-bape", HORIE, "베이프 스토어 오사카", "official", "BAPE STORE OSAKA 南堀江1-19-2", 40, "미나미호리에에 있는 베이프 공식 매장이에요."],
   ["horie-hoods", HORIE, "후즈 오사카 (NEIGHBORHOOD·WTAPS)", "official", "HOODS OSAKA 南堀江1-19-22", 30, "네이버후드와 더블탭스를 다루는 매장이에요. 시기에 따라 재고가 적을 수 있어요."],
   ["horie-undefeated", HORIE, "언디피티드 오사카", "official", "UNDEFEATED OSAKA 南堀江1-15-13", 30, "스니커즈와 스트릿웨어를 다루는 공식 매장이에요."],
   ["horie-palace", HORIE, "팔라스 오사카", "official", "PALACE SKATEBOARDS OSAKA 南船場3-3-21", 30, "미나미센바에 있는 팔라스 공식 매장이에요. 신상 발매일에는 구매 제한이 있을 수 있어요."],
@@ -154,7 +154,7 @@ const OSAKA_SHOPS: Place[] = ([
   ["horie-rinkan", HORIE, "린칸 미나미호리에점", "resale", "RINKAN 南堀江店 南堀江1-9-1", 40, "명품과 스트릿 브랜드의 중고·리셀 매장이에요."],
 ] as S[]).map(([id, area, name, storeType, mapQuery, stayMin, note]): Place => ({ id, city: "osaka", area, name, category: "shop", storeType, mapQuery, stayMin, timeSlot: "afternoon", tags: [], note }));
 
-export const foodNote = "확인일 2026.11.11 (신사이바시 식당, 술집, 카페는 2026.12.21) · 구글 장소 데이터 기준이에요. 정기휴무와 영업시간은 바뀔 수 있고 연말연시에는 쉬는 곳이 많으니 방문 전 구글맵에서 확인하세요.";
+export const foodNote = "확인일 2026.12.21 · 구글 장소 데이터와 일본 매체 기준이에요. 정기휴무와 영업시간은 바뀔 수 있고 연말연시에는 쉬는 곳이 많으니 방문 전 구글맵에서 확인하세요.";
 export const streetShoppingTips = {
   title: "스트릿 패션 쇼핑 팁",
   lines: [
@@ -215,8 +215,7 @@ export const cities: City[] = [
       { id: "os-tsutenkaku", city: "osaka", area: "신세카이·텐노지", name: "츠텐카쿠", category: "sight", stayMin: 45, tags: ["전망", "레트로"], timeSlot: "afternoon", note: "레트로한 신세카이 거리의 상징 같은 타워.", mapQuery: "通天閣 Tsutenkaku" },
       { id: "os-usj", city: "osaka", area: "유니버설시티", name: "유니버설 스튜디오 재팬", category: "experience", stayMin: 480, fullDay: true, tags: ["테마파크", "하루 코스"], timeSlot: "any", note: "하루를 통째로 비워둘 만한 테마파크.", mapQuery: "ユニバーサル・スタジオ・ジャパン Universal Studios Japan" },
       { id: "os-kuromon", city: "osaka", area: "난바·도톤보리", name: "구로몬 시장", category: "food", stayMin: 20, mealKind: "snack", tags: ["시장", "해산물"], timeSlot: "morning", note: "'오사카의 부엌'이라 불리는 활기찬 시장.", mapQuery: "黒門市場 Kuromon Market" },
-      { id: "os-takoyaki", city: "osaka", area: "난바·도톤보리", name: "도톤보리 타코야키 거리", category: "food", stayMin: 20, mealKind: "snack", tags: ["타코야키", "길거리"], timeSlot: "any", note: "오사카에 왔다면 갓 구운 타코야키는 꼭.", mapQuery: "道頓堀 たこ焼き Dotonbori Takoyaki" },
-      { id: "os-kushikatsu", city: "osaka", area: "신세카이·텐노지", name: "신세카이 쿠시카츠 골목", category: "food", stayMin: 60, tags: ["쿠시카츠", "로컬"], timeSlot: "evening", note: "소스는 한 번만 찍는 게 규칙인 오사카식 꼬치튀김.", mapQuery: "新世界 串カツ Shinsekai Kushikatsu" },
+      { id: "os-kushikatsu", city: "osaka", area: "신세카이·텐노지", name: "잔잔요코초", category: "food", stayMin: 60, tags: ["쿠시카츠", "골목"], timeSlot: "evening", note: "신세카이 남쪽의 좁은 아케이드 골목이에요. 쿠시카츠 가게가 모여 있고, 공용 소스는 두 번 찍지 않는 게 예의예요. 일찍 닫는 가게도 있으니 너무 늦지 않게 가세요.", mapQuery: "ジャンジャン横丁 南陽通商店街 Janjan Yokocho" },
       { id: "os-shinsaibashi", city: "osaka", area: "난바·도톤보리", name: "신사이바시스지 상점가", category: "shop", stayMin: 90, tags: ["아케이드", "드럭스토어"], timeSlot: "afternoon", note: "비 와도 걱정 없는 긴 지붕 아래 쇼핑 거리.", mapQuery: "心斎橋筋商店街 Shinsaibashi-suji" },
       { id: "os-umeda", city: "osaka", area: "우메다", name: "우메다 스카이 빌딩", category: "night", stayMin: 60, tags: ["전망대", "야경"], timeSlot: "night", note: "공중 정원에서 내려다보는 오사카 야경.", mapQuery: "梅田スカイビル Umeda Sky Building" },
       ...OSAKA_FOOD,
@@ -298,7 +297,7 @@ export const briefingTaxFree = {
   body: TAX_FREE_BODY,
 };
 
-export const sampleOsakaPlaceIds = ["os-castle", "os-dotonbori", "os-tsutenkaku", "os-usj", "os-kuromon", "os-takoyaki", "os-kushikatsu", "os-shinsaibashi"];
+export const sampleOsakaPlaceIds = ["os-castle", "os-dotonbori", "os-tsutenkaku", "os-usj", "os-kuromon", "namba-wanaka", "os-kushikatsu", "os-shinsaibashi"];
 
 export function areaOrder(cityId: string): string[] {
   return cityId === "osaka" ? OSAKA_AREA_ORDER : getCity(cityId)?.areas ?? [];

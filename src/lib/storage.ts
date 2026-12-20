@@ -1,8 +1,8 @@
-export function readStorage<T>(key: string, fallback: T, valid: (value: unknown) => value is T): T {
+export function readStorage<T>(key: string, fallback: T, valid: (value: unknown) => value is T, migrate: (value: unknown) => unknown = (value) => value): T {
   try {
     const raw = window.localStorage.getItem(`jwalk:${key}`);
     if (!raw) return fallback;
-    const value: unknown = JSON.parse(raw);
+    const value = migrate(JSON.parse(raw));
     return valid(value) ? value : fallback;
   } catch { return fallback; }
 }

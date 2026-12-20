@@ -24,7 +24,7 @@ describe("Briefing and itinerary rules", () => {
     expect(result.find((day) => day.places.some((item) => item.id === "os-usj"))?.places.every((item) => item.area === "유니버설시티")).toBe(true);
   });
   it("caps each day at five places, even with only one day requested", () => {
-    const original = ["os-castle", "os-dotonbori", "os-tsutenkaku", "os-usj", "os-kuromon", "os-takoyaki", "os-kushikatsu", "os-shinsaibashi", "os-umeda"].map(place);
+    const original = ["os-castle", "os-dotonbori", "os-tsutenkaku", "os-usj", "os-kuromon", "namba-wanaka", "os-kushikatsu", "os-shinsaibashi", "os-umeda"].map(place);
     const result = buildItinerary(original, 1);
     expect(result).toHaveLength(3);
     expect(result.every((day) => day.places.length <= 5)).toBe(true);

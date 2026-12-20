@@ -34,6 +34,18 @@ export function makeItineraryState(saved: string[], days?: number, style: "timed
   return { days: selectedDays, style, start, savedSnapshot: [...saved], itinerary, daysTouched, stayOverrides: {} };
 }
 
+/** Drops places that were removed from the data, so one removed place does not reset a whole stored itinerary. */
+export function dropRemovedPlaces(value: unknown): unknown {
+  if (!value || typeof value !== "object") return value;
+  const s = value as Partial<ItineraryState>;
+  if (!isStringArray(s.savedSnapshot) || !Array.isArray(s.itinerary) || !s.itinerary.every((day) => day && isStringArray(day.placeIds))) return value;
+  if (s.itinerary.every((day) => day.placeIds.every(isKnownPlaceId)) && s.savedSnapshot.every(isKnownPlaceId)) return value;
+  const itinerary = s.itinerary.map((day) => ({ ...day, placeIds: day.placeIds.filter(isKnownPlaceId) })).filter((day) => day.placeIds.length);
+  if (!itinerary.length) return null;
+  const overrides = s.stayOverrides && typeof s.stayOverrides === "object" ? { stayOverrides: Object.fromEntries(Object.entries(s.stayOverrides).filter(([id]) => isKnownPlaceId(id))) } : {};
+  return { ...s, ...overrides, savedSnapshot: s.savedSnapshot.filter(isKnownPlaceId), itinerary };
+}
+
 export function validItineraryState(value: unknown): value is ItineraryState {
   if (!value || typeof value !== "object") return false;
   const s = value as Partial<ItineraryState>;

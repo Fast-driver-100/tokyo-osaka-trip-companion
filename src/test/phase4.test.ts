@@ -14,7 +14,7 @@ describe("Phase 4 content rules", () => {
     const places = getCity("osaka")!.places;
     expect(new Set(places.map((p) => p.id)).size).toBe(places.length);
     expect(places.filter((p) => p.storeType)).toHaveLength(10);
-    expect(places.find((p) => p.id === "shinsekai-yaekatsu")?.closedDay).toBe("목요일");
+    expect(places.find((p) => p.id === "shinsekai-yaekatsu")?.closedDay).toBe("목요일·셋째 주 수요일");
   });
   it("finds every place a course lists, in Osaka", () => {
     for (const course of courses) {

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useSaved } from "@/context/SavedContext";
 import { getCity, type Place } from "@/data/cities";
 import { buildItinerary, canJoinDay, editItinerary, gapText, itineraryText, dayRouteUrl, dayTimeline, maxStay, mealBlocks, dayIsBusy } from "@/lib/itinerary";
-import { changeStay, hydrateDays, makeItineraryState, regenerateState, savedChanged, validItineraryState } from "@/lib/itinerary-state";
+import { changeStay, dropRemovedPlaces, hydrateDays, makeItineraryState, regenerateState, savedChanged, validItineraryState } from "@/lib/itinerary-state";
 import { readStorage, writeStorage } from "@/lib/storage";
 import { trackEvent } from "@/lib/track";
 import { toast } from "sonner";
@@ -46,7 +46,7 @@ function ItineraryPage() {
   useEffect(() => {
     if (!ready || loaded) return;
     const fallback = makeItineraryState(saved);
-    const stored = readStorage("itinerary", fallback, validItineraryState);
+    const stored = readStorage("itinerary", fallback, validItineraryState, dropRemovedPlaces);
     setState({ ...stored, itinerary: stored.itinerary.filter((day) => day.placeIds.length) });
     setLoaded(true);
     if (stored === fallback) trackEvent("itinerary_create");

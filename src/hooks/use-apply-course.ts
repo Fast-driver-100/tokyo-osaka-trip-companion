@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useSaved } from "@/context/SavedContext";
 import { courseById, coursePlaces, type Course } from "@/data/courses";
-import { makeCourseState, makeItineraryState, savedChanged, validItineraryState, type ItineraryState } from "@/lib/itinerary-state";
+import { dropRemovedPlaces, makeCourseState, makeItineraryState, savedChanged, validItineraryState, type ItineraryState } from "@/lib/itinerary-state";
 import { readStorage, writeStorage } from "@/lib/storage";
 import { trackEvent } from "@/lib/track";
 
@@ -25,7 +25,7 @@ export function useApplyCourse(onApplied?: (state: ItineraryState) => void) {
   const { saved, addMany, replaceAll } = useSaved();
   const navigate = useNavigate();
   const [pending, setPending] = useState<Course | null>(null);
-  const readStored = () => readStorage<ItineraryState | null>("itinerary", null, (v): v is ItineraryState | null => v === null || validItineraryState(v));
+  const readStored = () => readStorage<ItineraryState | null>("itinerary", null, (v): v is ItineraryState | null => v === null || validItineraryState(v), dropRemovedPlaces);
 
   const apply = (course: Course, mode: "replace" | "add") => {
     const stored = readStored();

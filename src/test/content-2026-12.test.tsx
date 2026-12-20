@@ -7,6 +7,8 @@ import { SavedProvider } from "@/context/SavedContext";
 import { allPlaces, getCity, OSAKA_AREA_ORDER, placeById } from "@/data/cities";
 import { MUST_KNOW } from "@/data/osakaShopping";
 import { buildItinerary, dayTimeline } from "@/lib/itinerary";
+import { dropRemovedPlaces, makeItineraryState, validItineraryState } from "@/lib/itinerary-state";
+import { readStorage } from "@/lib/storage";
 
 const osaka = getCity("osaka")!;
 
@@ -36,6 +38,26 @@ describe("new Osaka venues", () => {
     const from = (id: string) => timeline.find((item) => item.place.id === id)!.from;
     expect(from("namba-uranamba") >= "18:00").toBe(true);
     expect(from("horie-lilo") < "18:00").toBe(true);
+  });
+});
+
+describe("places removed after the 2026-12-21 review", () => {
+  const old = { days: 2, style: "loose", start: "10:30", savedSnapshot: ["os-takoyaki", "os-castle"], daysTouched: true, stayOverrides: { "os-takoyaki": 30, "os-castle": 120 },
+    itinerary: [{ city: "osaka", placeIds: ["os-castle"] }, { city: "osaka", placeIds: ["os-takoyaki"] }] };
+  it("no longer offers them", () => {
+    expect(placeById("os-takoyaki")).toBeUndefined();
+    expect(osaka.places).toHaveLength(58);
+  });
+  it("keeps the rest of an itinerary stored before the removal", () => {
+    localStorage.setItem("jwalk:itinerary", JSON.stringify(old));
+    const restored = readStorage("itinerary", makeItineraryState([]), validItineraryState, dropRemovedPlaces);
+    expect(restored).toMatchObject({ start: "10:30", savedSnapshot: ["os-castle"], stayOverrides: { "os-castle": 120 }, itinerary: [{ city: "osaka", placeIds: ["os-castle"] }] });
+    localStorage.clear();
+  });
+  it("falls back to a fresh itinerary when nothing is left, and leaves current ones untouched", () => {
+    expect(dropRemovedPlaces({ ...old, itinerary: [old.itinerary[1]] })).toBeNull();
+    const current = makeItineraryState(["os-castle"]);
+    expect(dropRemovedPlaces(current)).toBe(current);
   });
 });
 
