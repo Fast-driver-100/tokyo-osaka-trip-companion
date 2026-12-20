@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { catStyle } from "@/components/PlaceCard";
 import { CourseRow } from "@/components/CourseRow";
 import { PlaceBadges } from "@/components/PlaceBadges";
+import { PlaceMapLink } from "@/components/PlaceMapLink";
 import { useSaved } from "@/context/SavedContext";
 import { areaOrder, cities } from "@/data/cities";
 
@@ -42,7 +43,7 @@ function SavedPage() {
           const areaPlaces = places.filter((place) => place.area === area);
           return areaPlaces.length ? <section key={area}><h3 className="border-b border-foreground pb-1.5 text-sm font-bold">{area}</h3><ul className="rows">{areaPlaces.map((place) => {
             const { icon: Icon, cls } = catStyle[place.category];
-            return <li key={place.id} className="flex items-center gap-3 py-3"><span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${cls}`}><Icon className="h-4 w-4 text-foreground/70" strokeWidth={1.75} /></span><div className="min-w-0 flex-1"><p className="font-bold leading-snug tracking-[-0.02em]">{place.name}</p><p className="mt-0.5 text-xs text-muted-foreground">약 {place.stayMin}분</p><PlaceBadges place={place} tags /></div><Button variant="ghost" size="icon" className="h-11 w-11 text-muted-foreground" onClick={() => toggle(place.id)} aria-label={`${place.name} 저장 해제`} title="저장 해제"><X /></Button></li>;
+            return <li key={place.id} className="flex items-center gap-3 py-3"><span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${cls}`}><Icon className="h-4 w-4 text-foreground/70" strokeWidth={1.75} /></span><div className="min-w-0 flex-1"><p className="font-bold leading-snug tracking-[-0.02em]">{place.name}</p><p className="mt-0.5 text-xs text-muted-foreground">약 {place.stayMin}분</p><PlaceBadges place={place} tags /></div><PlaceMapLink place={place} className="h-11 shrink-0 px-1" /><Button variant="ghost" size="icon" className="h-11 w-11 text-muted-foreground" onClick={() => toggle(place.id)} aria-label={`${place.name} 저장 해제`} title="저장 해제"><X /></Button></li>;
           })}</ul></section> : null;
         })}</div></section>;
       })}</div>

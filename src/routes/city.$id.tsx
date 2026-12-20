@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useMemo, useState, type ReactNode } from "react";
 import { Plane, MapPin, Info, ExternalLink, TrainFront, Banknote, Store, HandHeart, Trash2, Receipt } from "lucide-react";
-import { areaOrder, foodNote, getCity, TOKYO_STAY_STYLES, streetShoppingTips, type Category } from "@/data/cities";
+import { areaOrder, foodNote, getCity, TOKYO_STAY_STYLES, streetShoppingTips, type Category, type Place } from "@/data/cities";
 import { AREAS, TRAVEL_STYLES, type TravelStyleId } from "@/data/osakaStay";
 import { mapSearchUrl } from "@/lib/maps";
 import { plainLabel, recommendStay, toggleStayStyle } from "@/lib/stay";
@@ -62,6 +62,16 @@ function Note({ title, children }: { title?: string; children: ReactNode }) {
 
 function OutLink({ href, children, onClick }: { href: string; children: ReactNode; onClick?: () => void }) {
   return <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClick} className="flex min-h-12 items-center justify-between gap-3 py-3 text-sm font-semibold"><span>{children}</span><ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground" /></a>;
+}
+
+/** Splits the food list into restaurants, bars and cafes. Lists without bars or cafes stay as one unlabelled group. */
+function groupByVenue(places: Place[]): { label: string; places: Place[]; note?: string }[] {
+  if (!places.some((place) => place.venue)) return [{ label: "", places }];
+  return [
+    { label: "식당·간식", places: places.filter((place) => !place.venue) },
+    { label: "술집", places: places.filter((place) => place.venue === "bar"), note: "이자카야는 앉으면 나오는 기본 안주(오토시) 값을 받는 곳이 많아요." },
+    { label: "카페", places: places.filter((place) => place.venue === "cafe") },
+  ].filter((group) => group.places.length);
 }
 
 /** Osaka stay picker backed by osakaStay.ts — the same data and rules as /stay. */
@@ -176,8 +186,8 @@ function CityPage() {
                   {r.cons.map((c) => <li key={c} className="flex gap-2 text-muted-foreground"><span className="font-bold text-destructive">−</span>{c}</li>)}
                 </ul>
                 {(LINKS.agoda || LINKS.myrealtrip) && <div className="mt-4 grid grid-cols-2 gap-2">
-                  <ConfiguredLink name="agoda" label="아고다에서 보기" affiliate className="h-auto py-2.5 text-xs" />
-                  <ConfiguredLink name="myrealtrip" label="마이리얼트립에서 보기" affiliate className="h-auto py-2.5 text-xs" />
+                  <ConfiguredLink name="agoda" label="아고다에서 보기" className="h-auto py-2.5 text-xs" />
+                  <ConfiguredLink name="myrealtrip" label="마이리얼트립에서 보기" className="h-auto py-2.5 text-xs" />
                 </div>}
               </article>
             ))}
@@ -194,9 +204,11 @@ function CityPage() {
             <section key={sid} id={sid} className="scroll-mt-32">
               <SectionHead title={title} count={list.length}>하트를 누르면 저장되고, 저장한 곳으로 일정이 짜여요.</SectionHead>
               {sid === "food" && city.id === "osaka" && <div className="mt-4"><Note>{foodNote}</Note></div>}
-              <div className="rows mt-2">
-                {list.map((p) => <PlaceCard key={p.id} place={p} />)}
-              </div>
+              {groupByVenue(list).map(({ label, places, note }) => <div key={label}>
+                {label && <h3 className="mt-8 border-b border-foreground pb-1.5 text-sm font-bold">{label}<span className="ml-1.5 tabular-nums text-muted-foreground">{places.length}</span></h3>}
+                {note && <p className="mt-3 text-sm text-muted-foreground">{note}</p>}
+                <div className="rows mt-2">{places.map((p) => <PlaceCard key={p.id} place={p} />)}</div>
+              </div>)}
               {sid === "shop" && city.id === "osaka" && <div className="mt-6 space-y-6">
                 <Note title={streetShoppingTips.title}><ul className="space-y-1">{streetShoppingTips.lines.map((line) => <li key={line}>{line}</li>)}</ul><p className="mt-2 text-xs">{foodNote}</p></Note>
                 {city.goodToKnow.filter((g) => g.key === "taxfree").map((g) => <div key={g.key}><Note title={g.title}>{g.body}</Note><div className="mt-2 border-y border-border"><OutLink href={OFFICIAL_LINKS.japanTaxFree}>일본정부관광국 면세 안내</OutLink></div></div>)}
@@ -232,11 +244,11 @@ function CityPage() {
           </ol>
           {spots ? <>
             <h3 className="mt-10 text-heading">동네별 흡연소</h3>
-            <p className="mt-1 text-sm text-muted-foreground">운영 시간은 바뀔 수 있어요. 시 지정 흡연소는 대부분 저녁에 닫아요.</p>
+            <p className="mt-1 text-sm text-muted-foreground">24시간 여는 곳도 있고 저녁 8시에 닫는 곳도 있어요. 가기 전에 시간을 먼저 보세요.</p>
             <div className="mt-4 space-y-7">
               {areaOrder(city.id).map((area) => {
                 const list = spots.filter((spot) => spot.area === area);
-                if (!list.length && area !== "신세카이·텐노지") return null;
+                if (!list.length) return null;
                 return <section key={area}>
                   <h4 className="border-b border-foreground pb-1.5 text-sm font-bold">{area}</h4>
                   <ul className="rows">
@@ -247,7 +259,6 @@ function CityPage() {
                       </div>
                       <Button asChild variant="ghost" size="sm" className="-mr-2 h-10 shrink-0 text-primary"><a href={mapSearchUrl(spot.mapQuery)} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("map_open", { area })}><MapPin />지도</a></Button>
                     </li>)}
-                    {area === "신세카이·텐노지" && <li><OutLink href={mapSearchUrl("喫煙所 新世界")} onClick={() => trackEvent("map_open", { area: "신세카이" })}>신세카이 근처 흡연소 구글맵에서 찾기</OutLink></li>}
                   </ul>
                 </section>;
               })}
@@ -261,7 +272,7 @@ function CityPage() {
               <OutLink href={OFFICIAL_LINKS.osakaStreetSmoking}>오사카시 길거리 흡연 안내</OutLink>
               <OutLink href={OFFICIAL_LINKS.osakaIndoorSmoking}>오사카부 실내 금연 안내</OutLink>
             </div>
-            <p className="mt-4 text-xs text-muted-foreground">2026년 11월 11일 확인. 오사카시 공식 목록(2026년 11월 1일 갱신) 기준이에요.</p>
+            <p className="mt-4 text-xs text-muted-foreground">2026년 12월 21일 확인. 오사카시 공식 목록(2026년 12월 1일 갱신) 기준이에요.</p>
           </> : <>
             <div className="mt-4"><Note>일본은 2020년부터 실내 금연이 원칙이에요. 가게 입구에 '喫煙可' 표시가 있는지 확인하세요.</Note></div>
             <div className="rows mt-4 border-y border-border">
@@ -274,7 +285,6 @@ function CityPage() {
 
         <footer className="space-y-1 border-t border-border pb-6 pt-5">
           <p className="text-xs text-muted-foreground">2026년 11월 기준이에요. 현지 사정에 따라 바뀔 수 있어요.</p>
-          {recs.length > 0 && (LINKS.agoda || LINKS.myrealtrip) && <p className="text-[11px] text-muted-foreground/80">일부 링크는 제휴 링크라 제이워크가 수수료를 받을 수 있어요. 가격은 그대로예요.</p>}
         </footer>
       </div>
     </div>

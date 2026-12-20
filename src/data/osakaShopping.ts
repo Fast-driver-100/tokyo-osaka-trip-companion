@@ -1,8 +1,9 @@
+import { OFFICIAL_LINKS } from "@/config/links";
 import type { Place } from "@/data/cities";
 
 export type SourceType = "official" | "youtuberPick" | "youtuberTip";
 export interface SourcedLine { text: string; sourceType: SourceType }
-export interface MustKnowCard { title: string; sourceType: SourceType; lines: string[]; tip?: SourcedLine }
+export interface MustKnowCard { title: string; sourceType: SourceType; lines: string[]; tip?: SourcedLine; /** Overrides the default "as of" label. */ checked?: string; link?: { href: string; label: string } }
 export interface ShoppingItem { id: string; name: string; nameJa: string; reason: string; caution?: string; sourceType: SourceType; tip?: SourcedLine }
 export interface ShoppingCategory { id: string; title: string; note?: SourcedLine; items: ShoppingItem[]; bottom?: SourcedLine }
 
@@ -13,13 +14,16 @@ export const SOURCE_LABEL: Record<SourceType, { badge: string; sub?: string }> =
 };
 
 export const MUST_KNOW: MustKnowCard[] = [
-  { title: "면세는 이제 '나중에 돌려받는' 방식이에요", sourceType: "official", lines: [
+  { title: "면세는 이제 '나중에 돌려받는' 방식이에요", sourceType: "official", checked: "2026년 12월 기준", link: { href: OFFICIAL_LINKS.kixTaxRefund, label: "오사카 세관 간사이공항 환급 안내 (한국어 PDF)" }, lines: [
     "2026년 11월 1일부터 면세 매장에서도 세금이 포함된 가격으로 먼저 결제해요.",
-    "출국할 때 공항에서 세관 확인을 받으면 나중에 세금을 돌려받아요.",
-    "세관 확인은 캐리어를 부치기 전에 해야 해요. 먼저 부치면 돌려받지 못할 수 있으니 공항에 일찍 가세요.",
+    "같은 매장에서 하루에 산 금액이 세금 빼고 5,000엔 이상이어야 대상이에요.",
+    "출국할 때 공항에서 세관 확인을 받으면 나중에 세금을 돌려받아요. 받는 방법과 수수료는 매장마다 다르니 계산할 때 물어보세요.",
+    "간사이공항에서는 국제선 출발 로비의 전용 키오스크에 여권을 스캔하거나, 전용 와이파이에 연결해 Visit Japan Web으로 해요. 1터미널은 4층이에요.",
+    "화면이 녹색이면 끝이에요. 빨간색이면 세관 검사 장소에서 산 물건을 보여 줘야 해요.",
+    "세관 확인은 캐리어를 부치기 전, 보안검색을 통과하기 전에 해야 해요. 먼저 부치면 돌려받지 못할 수 있으니 공항에 일찍 가세요.",
     "확인은 영수증 단위예요. 한 영수증에 있는 물건 중 하나라도 없으면 그 영수증 전체를 돌려받지 못해요.",
     "일본에서 뜯어서 쓰거나 먹은 물건은 돌려받지 못해요.",
-    "구매한 다음 날부터 90일 안에 출국해야 해요.",
+    "산 날부터 90일 안에 출국하면서 확인받아야 해요.",
   ], tip: { sourceType: "youtuberTip", text: "현지에서 바로 먹거나 쓸 물건은 계산할 때 따로 계산해 달라고 하세요. 면세 영수증과 섞이지 않게요." } },
   { title: "한국에 가져오면 안 되는 것", sourceType: "official", lines: [
     "이브(EVE) 진통제: 국내 반입이 금지된 성분이 들어 있어요.",
@@ -32,10 +36,15 @@ export const MUST_KNOW: MustKnowCard[] = [
     "술은 따로 계산해요. 합계 2L 이하이면서 400달러 이하면 돼요. 병 수 제한은 없어요.",
     "담배는 궐련 200개비까지예요. 종류를 섞어 가져오면 한 종류만 면세돼요.",
   ] },
+  { title: "보조배터리 규정이 또 바뀌어요", sourceType: "official", checked: "2026년 12월 기준", lines: [
+    "보조배터리는 캐리어에 넣지 말고 직접 들고 타야 해요. 1인당 2개까지예요.",
+    "보조배터리 용량은 한 개에 100Wh 이하로 챙기세요. 2026년 12월 31일까지는 160Wh 이하지만, 2027년 1월 1일부터 일본 항공사들이 100Wh 이하로 줄여요. 흔히 쓰는 10,000~20,000mAh는 대부분 100Wh 이하예요.",
+    "기내에서는 보조배터리를 충전하거나, 보조배터리로 휴대폰을 충전하면 안 돼요. 머리 위 선반에도 넣지 마세요.",
+    "보조배터리 규정은 항공사마다 다를 수 있으니 타기 전에 항공사 안내를 확인하세요.",
+  ] },
   { title: "비행기 탈 때 주의할 것", sourceType: "official", lines: [
     "라이터는 1인당 1개만, 주머니에 직접 지니고 타야 해요. 가방이나 캐리어에 넣으면 안 돼요.",
     "토치·터보 라이터는 아예 비행기에 가지고 탈 수 없어요.",
-    "보조배터리는 캐리어에 넣지 말고 직접 들고 타야 해요.",
     "기내에 들고 타는 액체는 한 병에 100ml 이하만 돼요. 소스, 스프레이, 술은 캐리어에 넣으세요.",
   ] },
 ];

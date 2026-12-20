@@ -20,6 +20,8 @@ export interface Place {
   note: string;
   mapQuery: string;
   closedDay?: string;
+  /** Splits bars and cafes out of the plain restaurant list. */
+  venue?: "bar" | "cafe";
   storeType?: "official" | "resale" | "street";
   nameJa?: string;
   sourceType?: "official" | "youtuberPick" | "youtuberTip";
@@ -64,8 +66,9 @@ export interface City {
 
 export const TOKYO_STAY_STYLES = ["첫 여행", "관광 위주", "쇼핑 위주", "맛집 위주", "밤 문화", "이동 최소화"];
 
-const TAX_FREE =
-  "면세 (2026.11 제도 변경): 2026년 11월 1일부터 일본 면세는 '환급 방식'이에요. 매장에서는 세금 포함 가격으로 결제하고, 출국할 때 세관의 반출 확인을 받은 뒤 소비세 상당액을 돌려받아요. 환급 방법과 수수료, 구매 금액 조건은 매장마다 다를 수 있으니 계산대에서 꼭 확인하세요.";
+const TAX_FREE_BODY =
+  "2026년 11월 1일부터 일본 면세는 '환급 방식'이에요. 매장에서는 세금 포함 가격으로 결제하고, 출국할 때 세관 확인을 받은 뒤 소비세 상당액을 돌려받아요. 같은 매장에서 하루에 산 금액이 세금 빼고 5,000엔 이상이어야 해요. 공항에서는 짐을 부치기 전에 키오스크나 Visit Japan Web으로 확인받으세요. 환급 방법과 수수료는 매장마다 다르니 계산대에서 물어보세요.";
+const TAX_FREE = `면세 (2026.11 제도 변경): ${TAX_FREE_BODY}`;
 
 const SMOKING = [
   "길거리 흡연 금지 지역이 많아요.",
@@ -78,17 +81,17 @@ const OSAKA_SMOKING_RULES = [
   "실내는 원칙적으로 금연이에요. 오사카부에서는 객석 면적이 약 30㎡ 이하인 작은 가게만 흡연이 가능해요. 입구의 '喫煙可' 표시를 확인하세요.",
   "20세 미만은 흡연 구역에 들어갈 수 없어요.",
   "가게나 상업시설 안의 흡연실은 그 시설을 이용하는 사람만 쓸 수 있어요.",
-  "가열식 담배도 길거리 흡연 금지 대상이에요.",
 ];
 
 const sp = (area: string, name: string, mapQuery: string, setting: string, hours: string): SmokingSpot => ({ area, name, mapQuery, setting, hours });
 const OSAKA_SMOKING_SPOTS: SmokingSpot[] = [
-  sp("우메다", "THE TOBACCO UMEDA (오사카역 앞 제1빌딩 1층)", "THE TOBACCO UMEDA 大阪駅前第1ビル", "실내", "월~금(공휴일 포함) 9~21시"),
+  sp("우메다", "THE TOBACCO UMEDA (오사카역 앞 제1빌딩 1층)", "THE TOBACCO UMEDA 大阪駅前第1ビル", "실내", "월~금(공휴일 포함) 9~21시, 주말 시간은 안내가 없어요"),
   sp("우메다", "니시우메다공원 흡연소", "西梅田公園喫煙所", "옥외 개방형", "24시간"),
-  sp("신사이바시·미나미호리에", "THE TOBACCO YOTSUBASHI (미나미호리에, 지하 1층)", "THE TOBACCO YOTSUBASHI 三共四ツ橋ビル", "실내", "월~금(공휴일 포함) 7~24시"),
+  sp("신사이바시·미나미호리에", "THE TOBACCO YOTSUBASHI (미나미호리에, 지하 1층)", "THE TOBACCO YOTSUBASHI 三共四ツ橋ビル", "실내", "월~금(공휴일 포함) 7~24시, 주말 시간은 안내가 없어요"),
   sp("신사이바시·미나미호리에", "요츠바시스지 교차로 흡연소", "四ツ橋筋交差点喫煙所 新町", "옥외 개방형", "24시간"),
   sp("난바·도톤보리", "난바 흡연소 (난바 5초메)", "なんば喫煙所 難波5丁目", "옥외 폐쇄형", "7~23시"),
   sp("난바·도톤보리", "호텔 닛세이 지정 흡연소", "ホテルニッセイ大阪市指定喫煙所 難波千日前", "옥외 폐쇄형", "6~23시"),
+  sp("신세카이·텐노지", "신세카이 공공 흡연소", "新世界環境公共喫煙所 恵美須東2丁目", "옥외 개방형", "24시간"),
   sp("신세카이·텐노지", "텐노지역 공원 출구 흡연소", "天王寺駅公園口喫煙所", "옥외 개방형", "24시간"),
   sp("오사카성", "오사카성 공원 남쪽 흡연소", "大阪城公園南喫煙所", "옥외 폐쇄형", "7~20시"),
   sp("오사카성", "오사카성 버스 주차장 흡연소", "大阪城バス駐車場喫煙所", "옥외 개방형", "24시간"),
@@ -97,7 +100,7 @@ const OSAKA_SMOKING_SPOTS: SmokingSpot[] = [
   sp("유니버설시티", "사쿠라지마 북공원 흡연소", "桜島北公園喫煙所", "옥외 폐쇄형", "7~22시"),
 ];
 
-const LUNCH_ONLY_IDS = ["castle-tokumasa"];
+const LUNCH_ONLY_IDS = ["castle-tokumasa", "horie-matsubaya"];
 
 type F = [string, string, string, string, number, MealKind | undefined, TimeSlot, string | undefined, string[], string];
 const food = (rows: F[]): Place[] => rows.map(([id, area, name, mapQuery, stayMin, mealKind, timeSlot, closedDay, tags, note]): Place => ({ id, city: "osaka", area, name, category: "food", mapQuery, stayMin, ...(mealKind ? { mealKind } : {}), ...(LUNCH_ONLY_IDS.includes(id) ? { lunchOnly: true } : {}), timeSlot, tags, note, ...(closedDay ? { closedDay } : {}) }));
@@ -119,8 +122,25 @@ const OSAKA_FOOD = food([
   ["usj-pomme", "유니버설시티", "폼노키 시티워크점", "ポムの樹 ユニバーサル・シティウォーク大阪店", 70, "full", "evening", undefined, [], "사이즈를 고를 수 있는 오므라이스 전문점이에요. 태블릿 주문 화면에서 영어를 선택할 수 있어요."],
 ]);
 
-type S = [string, string, string, "official" | "resale" | "street", string, number, string];
+type V = [string, string, string, string, string, "bar" | "cafe" | undefined, number, MealKind | undefined, TimeSlot, string | undefined, string[], string];
 const HORIE = "신사이바시·미나미호리에";
+/** Shinsaibashi restaurants, bars and cafes. Checked 2026-12-21 against Google place data and Japanese listings. */
+const OSAKA_VENUES: Place[] = ([
+  ["horie-hokkyokusei", HORIE, "홋쿄쿠세이 신사이바시 본점", "北極星 心斎橋本店", "北極星 心斎橋本店 西心斎橋2-7-27", undefined, 70, "full", "afternoon", undefined, [], "오므라이스로 유명한 노포예요. 일본 가옥에 신발을 벗고 들어가 다다미방에서 먹어요."],
+  ["horie-matsubaya", HORIE, "우사미테이 마츠바야", "うさみ亭マツバヤ", "うさみ亭マツバヤ 南船場3-8-1", undefined, 40, "light", "afternoon", "일요일", [], "유부를 올린 키츠네 우동의 발상지로 알려진 우동집이에요. 저녁 일찍 닫으니 점심에 가세요."],
+  ["horie-kogaryu", HORIE, "코가류 본점", "甲賀流 本店", "甲賀流 本店 西心斎橋2-18-4 Kogaryu Takoyaki", undefined, 20, "snack", "any", undefined, [], "아메리카무라 한가운데 있는 타코야키집이에요. 속이 아주 부드러운 편이고, 쇼핑하다 들르기 좋아요."],
+  ["umeda-urasando", "우메다", "오하츠텐진 우라산도", "お初天神裏参道", "お初天神裏参道 Ohatsutenjin Urasando", "bar", 70, "full", "night", undefined, ["골목"], "작은 술집과 식당이 모인 좁은 골목이에요. 금요일 저녁에는 자리 잡기가 어려울 수 있어요."],
+  ["horie-wakka", HORIE, "신사이바시 와카", "心斎橋 和っか", "心斎橋 和っか 心斎橋筋1-3-10", "bar", 70, "full", "evening", "월요일", ["오뎅", "일본주"], "골목 안쪽에 있는 이자카야예요. 오뎅과 일본주가 중심이고 가격대는 있는 편이에요. 월요일 말고도 쉬는 날이 있으니 먼저 확인하세요."],
+  ["namba-akagakiya", "난바·도톤보리", "아카가키야 난바점", "赤垣屋 なんば店", "赤垣屋 なんば店 難波3-1-32", "bar", 60, "light", "evening", undefined, ["서서 마시는 집"], "서서 마시는 술집이에요. 혼자 한두 잔 하고 나오기 편해요."],
+  ["namba-uranamba", "난바·도톤보리", "우라난바", "裏なんば", "裏なんば 難波千日前", "bar", 70, "full", "night", undefined, ["골목"], "난바역 동쪽 센니치마에 뒷골목에 작은 이자카야가 모여 있어요. 도톤보리보다 술 마시러 가기 좋은 동네예요."],
+  ["tennoji-meijiya", "신세카이·텐노지", "메이지야", "明治屋", "明治屋 阿倍野筋1-6-1 ヴィアあべのウォーク", "bar", 70, "full", "evening", "일·월요일", ["일본주"], "텐노지의 오래된 이자카야예요. 조용히 마시는 분위기이고, 가게 안 사진 촬영은 안 돼요."],
+  ["umeda-madura", "우메다", "마즈라", "マヅラ喫茶店", "マヅラ喫茶店 大阪駅前第1ビル", "cafe", 40, undefined, "afternoon", "일요일·공휴일", ["흡연석 있음 (리뷰 기준)", "현금 위주 (리뷰 기준)"], "1970년부터 이어온 레트로 찻집이에요. 우주선 같은 실내가 볼거리예요."],
+  ["horie-lilo", HORIE, "릴로 커피 로스터스", "LiLo Coffee Roasters", "LiLo Coffee Roasters 西心斎橋1-10-28", "cafe", 40, undefined, "afternoon", undefined, ["로스터리"], "아메리카무라 근처의 작은 로스터리예요. 원두 종류가 많고 볶은 정도를 골라 마실 수 있어요."],
+  ["namba-marufuku", "난바·도톤보리", "마루후쿠 커피 센니치마에 본점", "丸福珈琲店 千日前本店", "丸福珈琲店 千日前本店", "cafe", 40, undefined, "any", undefined, ["레트로"], "진하게 내린 커피로 유명한 옛날식 찻집이에요. 푸딩과 핫케이크도 있어서 아침으로 먹기 좋아요."],
+  ["shinsekai-doremi", "신세카이·텐노지", "킷사 도레미", "喫茶ドレミ", "喫茶ドレミ 恵美須東1-18-8", "cafe", 40, undefined, "afternoon", "월·화요일", ["전석 흡연 가능 (리뷰 기준)"], "츠텐카쿠 바로 아래 있는 옛날 찻집이에요. 자리에서 담배를 피울 수 있고, 담배 냄새가 싫으면 피하세요."],
+] as V[]).map(([id, area, name, nameJa, mapQuery, venue, stayMin, mealKind, timeSlot, closedDay, tags, note]): Place => ({ id, city: "osaka", area, name, nameJa, category: "food", mapQuery, stayMin, timeSlot, tags, note, ...(venue ? { venue } : {}), ...(mealKind ? { mealKind } : {}), ...(closedDay ? { closedDay } : {}), ...(LUNCH_ONLY_IDS.includes(id) ? { lunchOnly: true } : {}) }));
+
+type S = [string, string, string, "official" | "resale" | "street", string, number, string];
 const OSAKA_SHOPS: Place[] = ([
   ["horie-orange", HORIE, "오렌지 스트리트", "street", "立花通り オレンジストリート 南堀江 Orange Street Osaka", 120, "미나미호리에에 있는 패션 거리예요. 스트릿 브랜드 매장, 중고 편집숍, 카페가 모여 있어요."],
   ["horie-supreme", HORIE, "슈프림 오사카", "official", "Supreme Osaka 南堀江1-9-8", 40, "오렌지 스트리트 일대에 있는 슈프림 공식 매장이에요. 매장 안 촬영이 제한될 수 있어요."],
@@ -134,7 +154,7 @@ const OSAKA_SHOPS: Place[] = ([
   ["horie-rinkan", HORIE, "린칸 미나미호리에점", "resale", "RINKAN 南堀江店 南堀江1-9-1", 40, "명품과 스트릿 브랜드의 중고·리셀 매장이에요."],
 ] as S[]).map(([id, area, name, storeType, mapQuery, stayMin, note]): Place => ({ id, city: "osaka", area, name, category: "shop", storeType, mapQuery, stayMin, timeSlot: "afternoon", tags: [], note }));
 
-export const foodNote = "확인일 2026.11.11 · 구글 장소 데이터 기준이에요. 정기휴무와 영업시간은 바뀔 수 있으니 방문 전 구글맵에서 확인하세요.";
+export const foodNote = "확인일 2026.11.11 (신사이바시 식당, 술집, 카페는 2026.12.21) · 구글 장소 데이터 기준이에요. 정기휴무와 영업시간은 바뀔 수 있으니 방문 전 구글맵에서 확인하세요.";
 export const streetShoppingTips = {
   title: "스트릿 패션 쇼핑 팁",
   lines: [
@@ -200,6 +220,7 @@ export const cities: City[] = [
       { id: "os-shinsaibashi", city: "osaka", area: "난바·도톤보리", name: "신사이바시스지 상점가", category: "shop", stayMin: 90, tags: ["아케이드", "드럭스토어"], timeSlot: "afternoon", note: "비 와도 걱정 없는 긴 지붕 아래 쇼핑 거리.", mapQuery: "心斎橋筋商店街 Shinsaibashi-suji" },
       { id: "os-umeda", city: "osaka", area: "우메다", name: "우메다 스카이 빌딩", category: "night", stayMin: 60, tags: ["전망대", "야경"], timeSlot: "night", note: "공중 정원에서 내려다보는 오사카 야경.", mapQuery: "梅田スカイビル Umeda Sky Building" },
       ...OSAKA_FOOD,
+      ...OSAKA_VENUES,
       ...OSAKA_SHOPS,
       ...OSAKA_SHOPPING_SPOTS,
     ],
@@ -262,7 +283,7 @@ export const osakaBriefingCore: Record<number, { title: string; points: string[]
   },
   3: {
     title: "먹기와 쇼핑",
-    points: ["1. 오사카는 '먹다가 망한다'는 말이 있을 만큼 먹는 도시예요.", "2. 길거리 음식은 도톤보리와 구로몬시장 쪽에 몰려 있어요.", "3. 스트릿 패션은 미나미호리에의 오렌지 스트리트, 쇼핑몰은 난바와 우메다에 모여 있어요."],
+    points: ["1. 오사카는 '먹다가 망한다'는 말이 있을 만큼 먹는 도시예요.", "2. 길거리 음식은 도톤보리와 구로몬 시장 쪽에 몰려 있어요.", "3. 스트릿 패션은 미나미호리에의 오렌지 스트리트, 쇼핑몰은 난바와 우메다에 모여 있어요."],
     details: [],
   },
   4: {
@@ -274,7 +295,7 @@ export const osakaBriefingCore: Record<number, { title: string; points: string[]
 
 export const briefingTaxFree = {
   title: "면세 (2026.11 제도 변경)",
-  body: "2026년 11월 1일부터 일본 면세는 '환급 방식'이에요. 매장에서는 세금 포함 가격으로 결제하고, 출국할 때 세관의 반출 확인을 받은 뒤 소비세 상당액을 돌려받아요. 환급 방법과 수수료, 구매 금액 조건은 매장마다 다를 수 있으니 계산대에서 꼭 확인하세요.",
+  body: TAX_FREE_BODY,
 };
 
 export const sampleOsakaPlaceIds = ["os-castle", "os-dotonbori", "os-tsutenkaku", "os-usj", "os-kuromon", "os-takoyaki", "os-kushikatsu", "os-shinsaibashi"];

@@ -1,17 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { MapPin, Minus, Plus, ArrowUp, ArrowDown, Trash2, Copy, RotateCcw, Route as RouteIcon } from "lucide-react";
+import { Minus, Plus, ArrowUp, ArrowDown, Trash2, Copy, RotateCcw, Route as RouteIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSaved } from "@/context/SavedContext";
 import { getCity, type Place } from "@/data/cities";
 import { buildItinerary, canJoinDay, editItinerary, gapText, itineraryText, dayRouteUrl, dayTimeline, maxStay, mealBlocks, dayIsBusy } from "@/lib/itinerary";
-import { mapSearchUrl } from "@/lib/maps";
-
 import { changeStay, hydrateDays, makeItineraryState, regenerateState, savedChanged, validItineraryState } from "@/lib/itinerary-state";
 import { readStorage, writeStorage } from "@/lib/storage";
 import { trackEvent } from "@/lib/track";
 import { toast } from "sonner";
 import { PlaceBadges } from "@/components/PlaceBadges";
+import { PlaceMapLink } from "@/components/PlaceMapLink";
 import { CourseRow } from "@/components/CourseRow";
 import { Chip } from "@/components/Chip";
 
@@ -31,10 +30,6 @@ export const Route = createFileRoute("/itinerary")({
 
 const jaCity: Record<string, string> = { osaka: "大阪", tokyo: "東京" };
 const selectClass = "h-10 rounded-md border border-input bg-background px-2 text-sm font-semibold text-foreground disabled:opacity-40";
-
-function PlaceMapLink({ place }: { place: Place }) {
-  return <a href={mapSearchUrl(place.mapQuery)} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("map_open", { place_id: place.id })} className="inline-flex min-h-10 items-center gap-1 text-xs font-bold text-primary underline-offset-4 hover:underline"><MapPin className="h-3.5 w-3.5" />지도</a>;
-}
 
 function PlaceHead({ place }: { place: Place }) {
   return <>

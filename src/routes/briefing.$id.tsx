@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PlaceCard } from "@/components/PlaceCard";
+import { PlaceMapLink } from "@/components/PlaceMapLink";
 import { useSaved } from "@/context/SavedContext";
 import { CourseRow } from "@/components/CourseRow";
 import { briefingRemainingMinutes, briefingTaxFree, foodNote, getCity, streetShoppingTips, OSAKA_AREA_ORDER, osakaBriefingAreas, placeById, osakaBriefingCore, osakaBriefingSteps } from "@/data/cities";
@@ -135,7 +136,7 @@ function BriefingPage() {
       {step === 1 && <><h1 className="text-display">동네마다 이런 곳이에요</h1><div className="mt-6 space-y-4">{osakaBriefingAreas.map((area) => <article key={area.area} className="card p-5">
         <h2 className="text-heading">{area.area}</h2><p className="mt-1 text-sm text-muted-foreground">{area.character}</p>
         <p className="mt-4 text-xs font-semibold text-primary">이런 날 가면 좋아요</p><p className="mt-1 text-sm">{area.goodDay}</p>
-        <ul className="mt-3 space-y-1 text-sm">{area.placeIds.map((placeId) => { const place = placeById(placeId); return place ? <li key={placeId}>· {place.name}</li> : null; })}</ul>
+        <ul className="mt-3 text-sm">{area.placeIds.map((placeId) => { const place = placeById(placeId); return place ? <li key={placeId} className="flex items-center justify-between gap-3"><span>· {place.name}</span><PlaceMapLink place={place} className="shrink-0" /></li> : null; })}</ul>
         <p className="mt-3 text-xs text-muted-foreground">노선도 위치 · {area.position}</p>
         {area.editorNote.trim() && <aside className="mt-4 border-l-2 border-primary bg-primary/5 p-3"><p className="text-xs font-bold text-primary">제이워크 한마디</p><p className="mt-1 text-sm">{area.editorNote}</p></aside>}
       </article>)}</div></>}

@@ -2,6 +2,7 @@ import { Heart, Landmark, UtensilsCrossed, ShoppingBag, MoonStar, Sparkles } fro
 import type { Category, Place } from "@/data/cities";
 import { useSaved } from "@/context/SavedContext";
 import { PlaceBadges } from "@/components/PlaceBadges";
+import { PlaceMapLink } from "@/components/PlaceMapLink";
 
 export const catStyle: Record<Category, { icon: typeof Heart; cls: string }> = {
   sight: { icon: Landmark, cls: "bg-cat-sight" },
@@ -28,6 +29,7 @@ export function PlaceCard({ place }: { place: Place }) {
         <PlaceBadges place={place} />
         <p className="mt-2 text-sm leading-relaxed text-foreground/80">{place.note}</p>
         {place.tags.length > 0 && <p className="mt-1.5 text-xs text-muted-foreground">{place.tags.map((t) => `#${t}`).join("  ")}</p>}
+        <PlaceMapLink place={place} className="-mb-2" />
       </div>
       <button
         type="button"

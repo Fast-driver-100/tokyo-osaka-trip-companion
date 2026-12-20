@@ -63,7 +63,7 @@ AppShell은 상단 헤더 + 하단 5탭(숙소 · 홈 · 여행 · 저장 · 일
 - `City { id, name, tagline, flightTime, areas, stayAreas, places, goodToKnow, smokingTips, smokingSpots? }`
 - `Place { id, city, area, name, category, stayMin, timeSlot, tags, note, mapQuery, mealKind?, fullDay?, closedDay?, storeType?, nameJa?, sourceType? }`
   - `category`: sight | food | shop | night | experience / `timeSlot`: morning | afternoon | evening | night | any
-- 오사카 `places` = 기본 장소 + `OSAKA_FOOD` + `OSAKA_SHOPS` + `OSAKA_SHOPPING_SPOTS`(osakaShopping.ts에서 import)
+- 오사카 `places` = 기본 장소 + `OSAKA_FOOD` + `OSAKA_VENUES`(신사이바시 식당, 술집, 카페. `venue: "bar" | "cafe"`로 구분) + `OSAKA_SHOPS` + `OSAKA_SHOPPING_SPOTS`(osakaShopping.ts에서 import)
 - `mealKind`(snack/light/full), `stayMin`, `fullDay`는 각 장소 데이터에 **직접** 적는다. 런타임에 장소 객체를 바꾸는 코드를 추가하지 말 것. 식사 장소의 관례: snack 20분, light 40분 이상, full 70분 이상.
 - 장소 조회는 `allPlaces`, `placeById(id)`, `isKnownPlaceId(id)`만 사용한다. `cities.flatMap(...).find(...)`를 새로 쓰지 말 것.
 - 그 외: `cityList`, `getCity`, `areaOrder`/`OSAKA_AREA_ORDER`(일정 정렬 순서), 브리핑 콘텐츠(`osakaBriefing*`), `sampleOsakaPlaceIds`(저장 0개일 때 일정 기본값)
@@ -98,6 +98,8 @@ AppShell은 상단 헤더 + 하단 5탭(숙소 · 홈 · 여행 · 저장 · 일
 ## 작업 규칙
 - 콘텐츠 추가는 `src/data/`에, 로직은 `src/lib/`의 순수 함수로 — 컴포넌트에 데이터 하드코딩 금지.
 - 외부 URL은 `src/config/links.ts`에만. 외부 링크 버튼은 `ConfiguredLink`로 그리며, 값이 빈 문자열이면 버튼이 숨겨진다. 예약 링크(agoda/myrealtrip)는 현재 제휴 코드 없는 홈페이지 주소다.
-- 구글 지도 검색 주소는 `lib/maps.ts`의 `mapSearchUrl`만 쓴다.
+- 구글 지도 검색 주소는 `lib/maps.ts`의 `mapSearchUrl`만 쓴다. 장소 하나의 지도 버튼은 `PlaceMapLink`로 그린다.
+- 표기 통일: 난카이, 텐노지, 요츠바시, 편집숍, 구로몬 시장 (`src/test/content-2026-12.test.tsx`가 검사).
+- 제휴 코드가 실제로 들어가기 전에는 링크에 `affiliate`를 붙이지 않는다.
 - 페이지 제목은 각 라우트의 `head()` 하나로만 관리한다. `document.title`을 직접 바꾸지 말 것. 없는 경로(404)는 루트 기본 제목 "제이워크 (J-Walk)"가 나온다.
 - UI 문구는 한국어, 해요체.
