@@ -7,6 +7,7 @@ export interface SavedCtx {
   isSaved: (id: string) => boolean;
   toggle: (id: string) => void;
   addMany: (ids: string[]) => string[];
+  replaceAll: (ids: string[]) => void;
 }
 
 // Keep context identity outside the component module that Fast Refresh replaces.

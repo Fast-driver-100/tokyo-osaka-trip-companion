@@ -16,11 +16,13 @@ describe("Phase 4 content rules", () => {
     expect(places.filter((p) => p.storeType)).toHaveLength(10);
     expect(places.find((p) => p.id === "shinsekai-yaekatsu")?.closedDay).toBe("목요일");
   });
-  it("skips course name refs with no existing place", () => {
-    expect(ids("classic")).toEqual(["umeda-hanadako", "os-dotonbori", "namba-mizuno", "namba-kinryu"]);
-    expect(ids("foodie")).toEqual(["umeda-ikayaki", "namba-mizuno", "shinsekai-daruma", "namba-kinryu"]);
-    expect(ids("light")).toEqual(["os-kushikatsu", "tennoji-yamachan", "namba-kinryu", "os-dotonbori"]);
-    expect(ids("usj")).toEqual(["os-usj", "usj-shakeshack", "usj-fugetsu"]);
+  it("finds every place a course lists, in Osaka", () => {
+    for (const course of courses) {
+      expect(ids(course.id)).toEqual(course.placeIds);
+      expect(coursePlaces(course).every((p) => p.city === "osaka")).toBe(true);
+    }
+    expect(ids("classic")).toContain("os-umeda");
+    expect(ids("foodie")).toContain("os-kuromon");
   });
   it("detects edited itineraries only", () => {
     const state = makeItineraryState(["os-castle", "os-umeda"], 1);

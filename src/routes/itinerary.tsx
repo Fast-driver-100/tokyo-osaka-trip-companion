@@ -4,10 +4,10 @@ import { MapPin, Minus, Plus, ArrowUp, ArrowDown, Trash2, Copy, RotateCcw, Route
 import { Button } from "@/components/ui/button";
 import { useSaved } from "@/context/SavedContext";
 import { getCity, type Place } from "@/data/cities";
-import { buildItinerary, editItinerary, itineraryText, dayRouteUrl, dayTimeline, mealBlocks, dayIsBusy } from "@/lib/itinerary";
+import { buildItinerary, canJoinDay, editItinerary, gapText, itineraryText, dayRouteUrl, dayTimeline, maxStay, mealBlocks, dayIsBusy } from "@/lib/itinerary";
 import { mapSearchUrl } from "@/lib/maps";
 
-import { changeStay, hydrateDays, makeItineraryState, savedChanged, validItineraryState } from "@/lib/itinerary-state";
+import { changeStay, hydrateDays, makeItineraryState, regenerateState, savedChanged, validItineraryState } from "@/lib/itinerary-state";
 import { readStorage, writeStorage } from "@/lib/storage";
 import { trackEvent } from "@/lib/track";
 import { toast } from "sonner";
@@ -62,7 +62,8 @@ function ItineraryPage() {
   const setDays = (update: (value: number) => number) => setState((s) => {
     const days = update(s.days);
     const itinerary = buildItinerary(hydrateDays(s).flatMap((day) => day.places), days).map((day) => ({ city: day.city, placeIds: day.places.map((place) => place.id) }));
-    return { ...s, days, daysTouched: true, itinerary };
+    const { courseId: _course, ...rest } = s;
+    return { ...rest, days, daysTouched: true, itinerary };
   });
   const setStyle = (style: "timed" | "loose") => {
     if (style !== state.style) trackEvent("itinerary_style_toggle", { style });
@@ -71,7 +72,7 @@ function ItineraryPage() {
   const setStart = (start: string) => setState((s) => ({ ...s, start }));
   const regenerate = () => {
     if (!window.confirm("수정한 일정이 사라져요. 다시 만들까요?")) return;
-    setState(makeItineraryState(saved, state.daysTouched ? days : undefined, style, start, state.daysTouched ?? false));
+    setState(regenerateState(state, saved));
     trackEvent("itinerary_create");
   };
   const copy = async () => {
@@ -86,17 +87,17 @@ function ItineraryPage() {
     if (!day) return null;
     const index = day.places.findIndex((item) => item.id === place.id);
     const edit = (action: "up" | "down" | "delete" | number) => setState((s) => ({ ...s, itinerary: editItinerary(hydrateDays(s), dayIndex, index, action).map((day) => ({ city: day.city, placeIds: day.places.map((place) => place.id) })) }));
-    const canMove = !place.fullDay && itinerary.some((target, i) => i !== dayIndex && !target.places.some((p) => p.fullDay));
+    const canMove = itinerary.some((target, i) => i !== dayIndex && canJoinDay(place, target));
     return <div className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-2">
       <div className="mr-auto flex items-center rounded-md border border-input">
         <button type="button" className="flex h-9 w-9 items-center justify-center disabled:opacity-30" disabled={place.stayMin <= 15} aria-label={`${place.name} 머무는 시간 15분 줄이기`} onClick={() => setState((s) => changeStay(s, place, -15))}><Minus className="h-3.5 w-3.5" /></button>
         <span className="min-w-[3.5rem] text-center text-xs font-bold tabular-nums">{place.stayMin}분</span>
-        <button type="button" className="flex h-9 w-9 items-center justify-center disabled:opacity-30" disabled={place.stayMin >= 240} aria-label={`${place.name} 머무는 시간 15분 늘리기`} onClick={() => setState((s) => changeStay(s, place, 15))}><Plus className="h-3.5 w-3.5" /></button>
+        <button type="button" className="flex h-9 w-9 items-center justify-center disabled:opacity-30" disabled={place.stayMin >= maxStay(place)} aria-label={`${place.name} 머무는 시간 15분 늘리기`} onClick={() => setState((s) => changeStay(s, place, 15))}><Plus className="h-3.5 w-3.5" /></button>
       </div>
       <Button variant="ghost" size="icon" disabled={index === 0} aria-label={`${place.name} 위로 이동`} title="위로" onClick={() => edit("up")}><ArrowUp /></Button>
       <Button variant="ghost" size="icon" disabled={index === day.places.length - 1} aria-label={`${place.name} 아래로 이동`} title="아래로" onClick={() => edit("down")}><ArrowDown /></Button>
       <Button variant="ghost" size="icon" aria-label={`${place.name} 일정에서 빼기`} title="빼기" onClick={() => edit("delete")}><Trash2 /></Button>
-      {canMove && <select aria-label={`${place.name} 다른 날로 옮기기`} value="" onChange={(event) => { if (event.target.value !== "") edit(Number(event.target.value)); }} className="h-9 rounded-md border border-dashed border-input bg-transparent px-2 text-xs font-medium text-muted-foreground"><option value="">다른 날로 옮기기</option>{itinerary.map((_, target) => target !== dayIndex && !itinerary[target]?.places.some((p) => p.fullDay) ? <option key={target} value={target}>{target + 1}일차로</option> : null)}</select>}
+      {canMove && <select aria-label={`${place.name} 다른 날로 옮기기`} value="" onChange={(event) => { if (event.target.value !== "") edit(Number(event.target.value)); }} className="h-9 rounded-md border border-dashed border-input bg-transparent px-2 text-xs font-medium text-muted-foreground"><option value="">다른 날로 옮기기</option>{itinerary.map((day, target) => target !== dayIndex && canJoinDay(place, day) ? <option key={target} value={target}>{target + 1}일차로</option> : null)}</select>}
     </div>;
   };
   const placeCount = itinerary.flatMap((day) => day.places).length;
@@ -115,7 +116,7 @@ function ItineraryPage() {
     </section>
 
     {loaded && days > placeCount && itinerary.length > 0 && <p className="mt-5 text-sm leading-relaxed text-muted-foreground">장소가 {placeCount}곳뿐이라 {placeCount}일로 짰어요. 더 저장하면 날이 늘어나요.</p>}
-    {itinerary.length > days && <p className="mt-5 text-sm leading-relaxed text-muted-foreground">도시를 나누고, 테마파크는 하루를 통으로 쓰고, 하루 5곳까지만 넣다 보니 {itinerary.length}일이 됐어요.</p>}
+    {itinerary.length > days && <p className="mt-5 text-sm leading-relaxed text-muted-foreground">도시를 나누고, 테마파크는 하루를 통으로 쓰고, 하루 5곳과 밤 10시를 넘기지 않게 하다 보니 {itinerary.length}일이 됐어요.</p>}
     {loaded && saved.length > 0 && saved.length <= 2 && <aside className="mt-8"><p className="border-l-2 border-primary/60 pl-3 text-sm leading-relaxed">저장한 곳이 {saved.length}곳밖에 없어요. 아래 코스를 고르면 나머지가 채워져요.</p><CourseRow className="mt-4" inset={false} onApplied={setState} /></aside>}
     {!state.savedSnapshot.length && <aside className="mt-8"><p className="border-l-2 border-primary/60 pl-3 text-sm leading-relaxed">아직 저장한 곳이 없어서 예시 일정을 보여 드려요. 장소를 저장하거나 코스를 고르면 내 일정으로 바뀌어요.</p><CourseRow className="mt-4" onApplied={setState} /></aside>}
 
@@ -129,7 +130,7 @@ function ItineraryPage() {
       </header>
       {dayIsBusy(day.places, style, start) && <p className="mt-3 border-l-2 border-destructive/70 pl-3 text-sm leading-relaxed">이날은 빡빡해요. 한두 곳을 다른 날로 옮기거나 빼 보세요.</p>}
       {style === "timed" ? <ol className="mt-2">{dayTimeline(day.places, start).map(({ place, from, to, gap }, index) => <li key={place.id}>
-        {gap > 0 && <p className="ml-[4.25rem] border-b border-dashed border-border py-2.5 text-xs text-muted-foreground">빈 시간 {gap}분</p>}
+        {gap > 0 && <p className="ml-[4.25rem] border-b border-dashed border-border py-2.5 text-xs text-muted-foreground">{gapText(index, gap, from)}</p>}
         <div className="flex gap-3 border-b border-border py-4">
           <div className="w-14 shrink-0 pt-0.5 tabular-nums"><p className="text-base font-extrabold leading-tight tracking-[-0.03em]">{from}</p><p className="text-xs text-muted-foreground">~{to}</p></div>
           <div className="min-w-0 flex-1"><PlaceHead place={place} /><PlaceBadges place={place} tags /><PlaceMapLink place={place} />{controls(dayIndex, place)}</div>

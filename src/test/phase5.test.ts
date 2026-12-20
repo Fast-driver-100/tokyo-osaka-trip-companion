@@ -20,9 +20,10 @@ describe("Phase 5 itinerary rules", () => {
     expect(state.itinerary).toHaveLength(2);
     expect(state.itinerary.map((day) => day.placeIds.length)).toEqual([1, 1]);
   });
-  it("isolates the full-day park even from same-area restaurants", () => {
-    const result = buildItinerary([place("os-usj"), place("usj-shakeshack"), place("usj-fugetsu")], 1);
-    expect(result.find((day) => day.places.some((p) => p.id === "os-usj"))?.places.map((p) => p.id)).toEqual(["os-usj"]);
+  it("puts same-area dinners after the full-day park, at most two", () => {
+    const result = buildItinerary([place("usj-shakeshack"), place("usj-fugetsu"), place("usj-pomme"), place("os-usj")], 1);
+    expect(result[1]?.places.map((p) => p.id)).toEqual(["os-usj", "usj-shakeshack", "usj-fugetsu"]);
+    expect(result[0]?.places.map((p) => p.id)).toEqual(["usj-pomme"]);
   });
   it("uses snack 20, light 40, and full 70 minute defaults", () => {
     expect(place("umeda-hanadako").stayMin).toBe(20);

@@ -1,6 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { Home, Plane, Heart, CalendarDays, BedDouble } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useSaved } from "@/context/SavedContext";
 
 const tabs = [
@@ -13,6 +13,9 @@ const tabs = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { saved } = useSaved();
+  // Static pages can be served for another path; remounting after load redraws the active tab for the real one.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const briefing = useLocation().pathname.startsWith("/briefing/");
   return (
     <div className="min-h-dvh bg-[oklch(0.94_0.008_85)]">
@@ -28,7 +31,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>}
         <main className={briefing ? "flex-1" : "flex-1 pb-[calc(var(--tabbar-height)+env(safe-area-inset-bottom)+1.5rem)]"}>{children}</main>
         {!briefing && <nav aria-label="주요 메뉴" className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-foreground/10 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
-          <ul className="grid h-[var(--tabbar-height)] grid-cols-5">
+          <ul key={mounted ? "ready" : "static"} className="grid h-[var(--tabbar-height)] grid-cols-5">
             {tabs.map(({ to, label, icon: Icon, exact }) => (
               <li key={to} className="flex">
                 <Link

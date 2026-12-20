@@ -13,6 +13,8 @@ export interface Place {
   stayMin: number;
   mealKind?: MealKind;
   fullDay?: boolean;
+  /** Serves lunch only, so the itinerary never uses it as dinner. */
+  lunchOnly?: boolean;
   tags: string[];
   timeSlot: TimeSlot;
   note: string;
@@ -95,8 +97,10 @@ const OSAKA_SMOKING_SPOTS: SmokingSpot[] = [
   sp("유니버설시티", "사쿠라지마 북공원 흡연소", "桜島北公園喫煙所", "옥외 폐쇄형", "7~22시"),
 ];
 
+const LUNCH_ONLY_IDS = ["castle-tokumasa"];
+
 type F = [string, string, string, string, number, MealKind | undefined, TimeSlot, string | undefined, string[], string];
-const food = (rows: F[]): Place[] => rows.map(([id, area, name, mapQuery, stayMin, mealKind, timeSlot, closedDay, tags, note]): Place => ({ id, city: "osaka", area, name, category: "food", mapQuery, stayMin, ...(mealKind ? { mealKind } : {}), timeSlot, tags, note, ...(closedDay ? { closedDay } : {}) }));
+const food = (rows: F[]): Place[] => rows.map(([id, area, name, mapQuery, stayMin, mealKind, timeSlot, closedDay, tags, note]): Place => ({ id, city: "osaka", area, name, category: "food", mapQuery, stayMin, ...(mealKind ? { mealKind } : {}), ...(LUNCH_ONLY_IDS.includes(id) ? { lunchOnly: true } : {}), timeSlot, tags, note, ...(closedDay ? { closedDay } : {}) }));
 const OSAKA_FOOD = food([
   ["umeda-hanadako", "우메다", "하나다코", "はなだこ 新梅田食道街 Hanadako Umeda", 20, "snack", "any", undefined, [], "파가 듬뿍 올라간 네기마요 타코야키로 유명해요. 줄이 길어도 회전이 빠른 편이에요."],
   ["umeda-ikayaki", "우메다", "한신 이카야키", "阪神名物 いか焼き 阪神百貨店梅田本店 スナックパーク", 20, "snack", "any", undefined, [], "오징어가 들어간 쫀득한 오사카식 간식이에요. 앉아서 먹으려면 한신백화점 지하 1층 스낵파크 점포로 가세요."],

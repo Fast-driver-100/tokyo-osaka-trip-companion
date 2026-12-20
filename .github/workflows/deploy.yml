@@ -29,8 +29,8 @@ jobs:
         env:
           STATIC_BUILD: "1"
           BASE_PATH: /${{ github.event.repository.name }}/
-      # GitHub Pages serves 404.html for unknown paths, so deep links open the app too.
-      - run: cp dist/client/index.html dist/client/404.html && touch dist/client/.nojekyll
+      # The build writes one page per screen, plus 404.html for unknown addresses.
+      - run: test -f dist/client/404.html && test -f dist/client/briefing/osaka.html && touch dist/client/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/client

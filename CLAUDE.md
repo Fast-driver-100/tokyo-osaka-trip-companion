@@ -72,7 +72,7 @@ AppShell은 상단 헤더 + 하단 5탭(숙소 · 홈 · 여행 · 저장 · 일
 ### 기타 데이터
 - `osakaStay.ts` — **오사카 숙소의 단일 원천.** 동네(`AREAS`, `StayArea`), `TRAVEL_STYLES`, `STYLE_MATCH`, 팁(`TOP5`, `BETWEEN_SPOTS`, `MISTAKES`). 제공받은 원문 그대로 유지. `/stay/*`와 `/city/osaka` 숙소 섹션이 모두 이 데이터와 `lib/stay.ts`(`toggleStayStyle`, `recommendStay`)를 쓴다.
 - `osakaShopping.ts` — 쇼핑 카테고리/아이템, `MUST_KNOW`, `SourceType`(출처 배지), 그리고 일정에 들어가는 쇼핑 스팟 `Place[]`.
-- `courses.ts` — 추천 코스. `refs`는 `{id}` 또는 `{name}`으로 기존 오사카 장소를 참조하며, 매칭 실패는 건너뛴다(새 장소를 만들지 않음).
+- `courses.ts` — 추천 코스. `placeIds`에 기존 오사카 장소 ID를 방문 순서대로 적는다(이름으로 찾지 않음). 코스는 항상 하루이고 `start`가 출발 시각이다.
 - `phrases.ts` — 일본어 회화.
 
 ### localStorage (`lib/storage.ts`, 모든 키에 `jwalk:` 접두사)
@@ -90,8 +90,9 @@ AppShell은 상단 헤더 + 하단 5탭(숙소 · 홈 · 여행 · 저장 · 일
 `ItineraryState`는 장소 객체가 아니라 **ID만** 저장한다(`itinerary: {city, placeIds}[]`, `savedSnapshot`, `stayOverrides`, `daysTouched`). 화면에서는 `hydrateDays()`로 `Place`를 복원한다.
 
 ## 일정 생성 규칙 (`lib/itinerary.ts`)
-- 기본 일수 `ceil(장소 수/4)`, 1–5일. 도시별 → `areaOrder` 순으로 정렬, `fullDay`(USJ)는 하루 단독.
-- 하루 부하 = 체류 합 + (n−1)×25분 이동, 600분 초과 시 날짜를 쪼갠다. 식사는 12시/18시 이후로 밀린다.
+- 기본 일수 `ceil(장소 수/4)`, 1–5일. 도시별 → `areaOrder` 순으로 정렬, `fullDay`(USJ)는 하루를 따로 쓰고, 같은 동네 식당만 파크 뒤에 최대 2곳 붙는다.
+- 하루 부하 = 체류 합 + (n−1)×25분 이동, 600분 초과 시 날짜를 쪼갠다. 밤 10시를 넘겨도 쪼갠다. 식사는 12시/18시 이후로, `evening` 장소는 17시, `night` 장소는 18시 이후로 밀린다(뒤에 낮 장소가 오도록 사용자가 옮긴 경우는 제외). `lunchOnly` 식당은 저녁으로 쓰지 않는다.
+- 추천 코스는 `makeCourseState`로 코스 순서 그대로 하루를 만든다. 저장한 곳이 따로 있으면 "새로 시작/더하기"를 묻는다.
 - 순수 함수이므로 규칙 변경 시 `src/test/itinerary.test.ts`, `phase5.test.ts`도 함께 갱신할 것.
 
 ## 작업 규칙

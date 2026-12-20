@@ -1,3 +1,4 @@
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { courses, coursePlaces, type Course } from "@/data/courses";
 import { useApplyCourse } from "@/hooks/use-apply-course";
@@ -17,13 +18,26 @@ function CourseCard({ course, onApply }: { course: Course; onApply: (course: Cou
 }
 
 export function CourseRow({ className = "", inset = true, onApplied }: { className?: string; inset?: boolean; onApplied?: (state: ItineraryState) => void }) {
-  const apply = useApplyCourse(onApplied);
+  const { choose, apply, pending, cancel, savedCount } = useApplyCourse(onApplied);
   const pad = inset ? "px-5" : "";
   return <section className={className}>
     <div className={inset ? "mx-5" : ""}><h2 className="rule-top text-heading">추천 코스</h2>
     <p className="mt-1 text-sm text-muted-foreground">고르기 귀찮을 때 쓰세요. 누르면 장소가 저장되고 일정이 바로 짜여요.</p></div>
     <div className={`mt-4 flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:none] ${pad}`}>
-      {courses.map((course) => <CourseCard key={course.id} course={course} onApply={apply} />)}
+      {courses.map((course) => <CourseCard key={course.id} course={course} onApply={choose} />)}
     </div>
+    <AlertDialog open={pending !== null} onOpenChange={(open) => { if (!open) cancel(); }}>
+      <AlertDialogContent className="w-[calc(100%-2.5rem)] max-w-sm rounded-md">
+        <AlertDialogHeader className="text-left">
+          <AlertDialogTitle>이 코스로 새로 짤까요?</AlertDialogTitle>
+          <AlertDialogDescription>{savedCount ? `저장한 ${savedCount}곳과 지금 일정이 이 코스로 바뀌어요. 저장한 곳을 남기려면 더하기를 고르세요.` : "지금 일정이 이 코스로 바뀌어요."}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <div className="grid gap-2">
+          <Button className="h-12" onClick={() => { if (pending) apply(pending, "replace"); }}>이 코스로 새로 시작</Button>
+          {savedCount > 0 && <Button variant="outline" className="h-12" onClick={() => { if (pending) apply(pending, "add"); }}>저장한 곳에 더하기</Button>}
+          <AlertDialogCancel className="mt-0 h-11 border-0">취소</AlertDialogCancel>
+        </div>
+      </AlertDialogContent>
+    </AlertDialog>
   </section>;
 }

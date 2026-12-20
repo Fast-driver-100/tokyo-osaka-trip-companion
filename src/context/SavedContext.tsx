@@ -27,7 +27,7 @@ export function SavedProvider({ children }: { children: ReactNode }) {
     setSaved(next);
     return next;
   };
-  return <Ctx.Provider value={{ saved, ready, addMany, clear: () => { writeStorage("saved", []); setSaved([]); }, isSaved: (id) => saved.includes(id), toggle }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ saved, ready, addMany, replaceAll: (ids) => { writeStorage("saved", ids); setSaved(ids); }, clear: () => { writeStorage("saved", []); setSaved([]); }, isSaved: (id) => saved.includes(id), toggle }}>{children}</Ctx.Provider>;
 }
 
 export function useSaved() {

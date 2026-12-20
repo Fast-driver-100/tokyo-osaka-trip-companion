@@ -8,7 +8,7 @@
 // hosting already compresses at the edge.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-// STATIC_BUILD=1 produces a plain static site (SPA shell, no server) for GitHub Pages.
+// STATIC_BUILD=1 produces a plain static site (one page per screen, no server) for GitHub Pages.
 // BASE_PATH is the sub-path the site is served under, e.g. "/tokyo-osaka-trip-companion/".
 const isStatic = process.env["STATIC_BUILD"] === "1";
 const base = process.env["BASE_PATH"] ?? "/";
@@ -19,7 +19,11 @@ export default defineConfig(
         nitro: false,
         vite: { base },
         tanstackStart: {
-          spa: { enabled: true, prerender: { outputPath: "/index.html", crawlLinks: false } },
+          // One HTML file per screen, so every address answers 200. Links are followed from these pages.
+          prerender: { enabled: true, crawlLinks: true, autoSubfolderIndex: false, failOnError: true },
+          pages: ["/", "/stay", "/stay/areas", "/destinations", "/city/osaka", "/city/tokyo", "/briefing/osaka", "/briefing/tokyo", "/saved", "/itinerary", "/shopping/list", "/shopping/must-know"].map((path) => ({ path })),
+          // The app shell becomes 404.html, which GitHub Pages serves for unknown addresses.
+          spa: { enabled: true, maskPath: "/?shell", prerender: { outputPath: "/404", crawlLinks: false } },
         },
       }
     : {
