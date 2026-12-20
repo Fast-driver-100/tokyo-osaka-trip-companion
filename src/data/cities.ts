@@ -127,17 +127,17 @@ const HORIE = "신사이바시·미나미호리에";
 /** Shinsaibashi restaurants, bars and cafes. Checked 2026-12-21 against Google place data and Japanese listings. */
 const OSAKA_VENUES: Place[] = ([
   ["horie-hokkyokusei", HORIE, "홋쿄쿠세이 신사이바시 본점", "北極星 心斎橋本店", "北極星 心斎橋本店 西心斎橋2-7-27", undefined, 70, "full", "afternoon", undefined, [], "오므라이스로 유명한 노포예요. 일본 가옥에 신발을 벗고 들어가 다다미방에서 먹어요."],
-  ["horie-matsubaya", HORIE, "우사미테이 마츠바야", "うさみ亭マツバヤ", "うさみ亭マツバヤ 南船場3-8-1", undefined, 40, "light", "afternoon", "일요일", [], "유부를 올린 키츠네 우동의 발상지로 알려진 우동집이에요. 저녁 일찍 닫으니 점심에 가세요."],
+  ["horie-matsubaya", HORIE, "우사미테이 마츠바야", "うさみ亭マツバヤ", "うさみ亭マツバヤ 南船場3-8-1", undefined, 40, "light", "afternoon", "일요일·공휴일", [], "유부를 올린 키츠네 우동의 발상지로 알려진 우동집이에요. 저녁 일찍 닫으니 점심에 가세요."],
   ["horie-kogaryu", HORIE, "코가류 본점", "甲賀流 本店", "甲賀流 本店 西心斎橋2-18-4 Kogaryu Takoyaki", undefined, 20, "snack", "any", undefined, [], "아메리카무라 한가운데 있는 타코야키집이에요. 속이 아주 부드러운 편이고, 쇼핑하다 들르기 좋아요."],
-  ["umeda-urasando", "우메다", "오하츠텐진 우라산도", "お初天神裏参道", "お初天神裏参道 Ohatsutenjin Urasando", "bar", 70, "full", "night", undefined, ["골목"], "작은 술집과 식당이 모인 좁은 골목이에요. 금요일 저녁에는 자리 잡기가 어려울 수 있어요."],
-  ["horie-wakka", HORIE, "신사이바시 와카", "心斎橋 和っか", "心斎橋 和っか 心斎橋筋1-3-10", "bar", 70, "full", "evening", "월요일", ["오뎅", "일본주"], "골목 안쪽에 있는 이자카야예요. 오뎅과 일본주가 중심이고 가격대는 있는 편이에요. 월요일 말고도 쉬는 날이 있으니 먼저 확인하세요."],
-  ["namba-akagakiya", "난바·도톤보리", "아카가키야 난바점", "赤垣屋 なんば店", "赤垣屋 なんば店 難波3-1-32", "bar", 60, "light", "evening", undefined, ["서서 마시는 집"], "서서 마시는 술집이에요. 혼자 한두 잔 하고 나오기 편해요."],
-  ["namba-uranamba", "난바·도톤보리", "우라난바", "裏なんば", "裏なんば 難波千日前", "bar", 70, "full", "night", undefined, ["골목"], "난바역 동쪽 센니치마에 뒷골목에 작은 이자카야가 모여 있어요. 도톤보리보다 술 마시러 가기 좋은 동네예요."],
+  ["umeda-urasando", "우메다", "오하츠텐진 우라산도", "お初天神裏参道", "お初天神裏参道 Ohatsutenjin Urasando", "bar", 70, "full", "night", undefined, ["골목"], "술집과 식당 20여 곳이 모인 골목이에요. 저녁에 문을 여는 가게가 많으니 해 진 뒤에 가세요."],
+  ["horie-wakka", HORIE, "신사이바시 왓카", "心斎橋 和っか", "心斎橋 和っか 心斎橋筋1-3-10", "bar", 70, "full", "evening", "대부분 월요일", ["오뎅", "일본주"], "골목 안쪽에 있는 이자카야예요. 오뎅과 채소 요리, 일본주를 내고 가격대는 있는 편이에요. 쉬는 날이 달마다 달라서 가기 전에 확인하세요."],
+  ["namba-akagakiya", "난바·도톤보리", "아카가키야 난바점", "赤垣屋 なんば店", "赤垣屋 なんば店 難波3-1-32", "bar", 60, "light", "evening", "둘째 주 목요일", ["서서 마시는 집"], "서서 마시는 술집이에요. 혼자 한두 잔 하고 나오기 편해요."],
+  ["namba-uranamba", "난바·도톤보리", "우라난바", "裏なんば", "裏なんば 難波千日前", "bar", 70, "full", "night", undefined, ["골목"], "난바역 동쪽, 센니치마에에서 구로몬 시장 쪽으로 이어지는 술집 골목이에요. 작은 가게가 100곳 넘게 모여 있어 한 잔씩 옮겨 다니기 좋아요."],
   ["tennoji-meijiya", "신세카이·텐노지", "메이지야", "明治屋", "明治屋 阿倍野筋1-6-1 ヴィアあべのウォーク", "bar", 70, "full", "evening", "일·월요일", ["일본주"], "텐노지의 오래된 이자카야예요. 조용히 마시는 분위기이고, 가게 안 사진 촬영은 안 돼요."],
   ["umeda-madura", "우메다", "마즈라", "マヅラ喫茶店", "マヅラ喫茶店 大阪駅前第1ビル", "cafe", 40, undefined, "afternoon", "일요일·공휴일", ["흡연석 있음 (리뷰 기준)", "현금 위주 (리뷰 기준)"], "1970년부터 이어온 레트로 찻집이에요. 우주선 같은 실내가 볼거리예요."],
   ["horie-lilo", HORIE, "릴로 커피 로스터스", "LiLo Coffee Roasters", "LiLo Coffee Roasters 西心斎橋1-10-28", "cafe", 40, undefined, "afternoon", undefined, ["로스터리"], "아메리카무라 근처의 작은 로스터리예요. 원두 종류가 많고 볶은 정도를 골라 마실 수 있어요."],
-  ["namba-marufuku", "난바·도톤보리", "마루후쿠 커피 센니치마에 본점", "丸福珈琲店 千日前本店", "丸福珈琲店 千日前本店", "cafe", 40, undefined, "any", undefined, ["레트로"], "진하게 내린 커피로 유명한 옛날식 찻집이에요. 푸딩과 핫케이크도 있어서 아침으로 먹기 좋아요."],
-  ["shinsekai-doremi", "신세카이·텐노지", "킷사 도레미", "喫茶ドレミ", "喫茶ドレミ 恵美須東1-18-8", "cafe", 40, undefined, "afternoon", "월·화요일", ["전석 흡연 가능 (리뷰 기준)"], "츠텐카쿠 바로 아래 있는 옛날 찻집이에요. 자리에서 담배를 피울 수 있고, 담배 냄새가 싫으면 피하세요."],
+  ["namba-marufuku", "난바·도톤보리", "마루후쿠 커피 센니치마에 본점", "丸福珈琲店 千日前本店", "丸福珈琲店 千日前本店", "cafe", 40, undefined, "any", undefined, ["레트로", "전석 금연"], "진하게 내린 커피로 유명한 옛날식 찻집이에요. 푸딩과 핫케이크도 있어서 아침으로 먹기 좋아요."],
+  ["shinsekai-doremi", "신세카이·텐노지", "킷사 도레미", "喫茶ドレミ", "喫茶ドレミ 恵美須東1-18-8", "cafe", 40, undefined, "afternoon", "월·화요일", ["전석 흡연 가능 (리뷰 기준)"], "츠텐카쿠 바로 아래 있는 옛날 찻집이에요. 자리에서 담배를 피울 수 있어서, 담배 냄새가 싫다면 다른 곳이 나아요."],
 ] as V[]).map(([id, area, name, nameJa, mapQuery, venue, stayMin, mealKind, timeSlot, closedDay, tags, note]): Place => ({ id, city: "osaka", area, name, nameJa, category: "food", mapQuery, stayMin, timeSlot, tags, note, ...(venue ? { venue } : {}), ...(mealKind ? { mealKind } : {}), ...(closedDay ? { closedDay } : {}), ...(LUNCH_ONLY_IDS.includes(id) ? { lunchOnly: true } : {}) }));
 
 type S = [string, string, string, "official" | "resale" | "street", string, number, string];
@@ -154,7 +154,7 @@ const OSAKA_SHOPS: Place[] = ([
   ["horie-rinkan", HORIE, "린칸 미나미호리에점", "resale", "RINKAN 南堀江店 南堀江1-9-1", 40, "명품과 스트릿 브랜드의 중고·리셀 매장이에요."],
 ] as S[]).map(([id, area, name, storeType, mapQuery, stayMin, note]): Place => ({ id, city: "osaka", area, name, category: "shop", storeType, mapQuery, stayMin, timeSlot: "afternoon", tags: [], note }));
 
-export const foodNote = "확인일 2026.11.11 (신사이바시 식당, 술집, 카페는 2026.12.21) · 구글 장소 데이터 기준이에요. 정기휴무와 영업시간은 바뀔 수 있으니 방문 전 구글맵에서 확인하세요.";
+export const foodNote = "확인일 2026.11.11 (신사이바시 식당, 술집, 카페는 2026.12.21) · 구글 장소 데이터 기준이에요. 정기휴무와 영업시간은 바뀔 수 있고 연말연시에는 쉬는 곳이 많으니 방문 전 구글맵에서 확인하세요.";
 export const streetShoppingTips = {
   title: "스트릿 패션 쇼핑 팁",
   lines: [
